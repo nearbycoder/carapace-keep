@@ -19,6 +19,7 @@
     "media/screens/oren.webp"
   ],
   "trailer": "media/trailer.mp4",
+  "trailer720": "media/trailer-720.mp4",
   "poster": "media/poster.webp",
   "captions": "media/trailer.vtt",
   "transcript": "media/transcript.txt",

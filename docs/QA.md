@@ -50,6 +50,8 @@ A further 24 runs continue to crossing 94 with and without Star Watch. This suit
 
 `npm run test:layout` checks 18 game viewports from 320 × 568 to 1920 × 1080 in portrait and landscape, plus 21 site sizes through 2560 × 1440 for the homepage and both viewers. The long-route suite reuses a real save from crossing 9,998 to check large numbers, the map, training, shell and forge at ten more sizes. All three engines run these checks.
 
+[`npm run test:a11y`](../tests/accessibility.mjs) runs axe-core 4.14.1 with its default rules and the label-in-name rule explicitly enabled. Each engine visits 41 states at 1280 × 800, 390 × 844 and 320 × 568. The 369 scans reported no violations. The test also reads browser accessibility snapshots for the music toggle, captions, speed, crossing, wave or escort count and brass balance. It checks the landing page, player, gallery, combat, forge, pause screens, Lookout, finale and Star Watch. Automated checks cover a subset of accessibility concerns. They do not establish WCAG conformance or replace testing with assistive technology.
+
 `npm run perf` measures native animation callbacks after a warm-up. A sample of 150 frame intervals per scene and engine averaged 60 Hz on this Mac with 95th percentile intervals of 16.7–19 ms across the opening, a giant fight, the bridge in light graphics and a night crossing. These figures describe browser scheduling on this machine only.
 
 Test software included Node.js 26.14.0, Playwright 1.66.1, Chrome 159, WebKit 27.2, Firefox 162 and FFmpeg 9.1. Viewport, touch and controller tests are emulated on a desktop. Physical phones, tablets, controllers, mobile browser chrome, thermal throttling and platform-specific file pickers still merit real-device checks.

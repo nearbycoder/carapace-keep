@@ -84,7 +84,7 @@ npm run test:all
 npm run perf
 ```
 
-The extended suite uses Playwright, WebGL 2, FFmpeg and ffprobe. On macOS it can use installed Google Chrome when the Playwright Chromium binary is absent. Browser video tests require H.264 and AAC support. [QA notes](docs/QA.md) describe the controls, saves, layouts, simulation runs and limits of emulation.
+The extended suite uses Playwright, WebGL 2, FFmpeg and ffprobe. On macOS it can use installed Google Chrome when the Playwright Chromium binary is absent. Browser video tests require H.264 and AAC support. Run `npm run test:a11y` for just the axe-core scans and accessible name checks. [QA notes](docs/QA.md) describe the controls, saves, layouts, simulation runs and limits of emulation.
 
 `npm run screens` captures the gallery and poster. `npm run film` records the game, mixes the soundtrack and encodes both trailers and the silent press clip. These use FFmpeg with libx264 and AAC, and the gallery uses `cwebp`. The [shot list](tools/takes.mjs) supplies campaign checkpoints earned by the [captain](tools/captain.mjs), inputs and cut frames. [Capture](tools/film.mjs) checks combat takes against a second simulation. [Mix](tools/mix.mjs) uses the committed [narration stem](media/trailer/scout.flac) and game audio. [Edit](tools/edit.mjs) applies the [closing title](media/trailer/title.html) and writes fast-start MP4s. Graphics drivers and encoders can affect rendered pixels and file sizes.
 

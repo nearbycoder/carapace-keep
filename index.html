@@ -35,9 +35,9 @@
       <a href="#guide">Field guide</a>
     </nav>
     <div class="mast-tools">
-      <button id="tunes" aria-label="Play music" aria-pressed="false" title="Play the original score">
+      <button id="tunes" aria-labelledby="music-state" aria-pressed="false" title="Play the original score">
         <span class="notes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <span>Music <b>off</b></span>
+        <span id="music-state">Music <b>off</b></span>
       </button>
       <button id="toggle" aria-expanded="false" aria-controls="menu"><span></span>Menu</button>
     </div>
@@ -208,7 +208,7 @@
   </video>
   <p id="playback" role="status" hidden></p>
   <footer><div role="group" aria-label="Video resolution"><button data-quality="720">720p</button><button data-quality="1080">1080p</button></div>
-    <button id="cc" aria-pressed="false" aria-label="English captions">CC</button>
+    <button id="cc" aria-pressed="false" aria-label="CC · English captions">CC</button>
     <a href="media/transcript.txt" target="_blank" rel="noopener">Transcript</a></footer>
 </dialog>
 <dialog id="viewer" aria-label="Screenshot viewer">

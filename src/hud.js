@@ -3,9 +3,9 @@ import { title, bosses, charters } from './story.js'
 import { voices } from './voices.js'
 
 const $=id=>document.getElementById(id)
-const move=(d,ic,name,key)=>btn('spin:'+d,icon(ic)+badge(key),'spin metal','aria-label="'+name+'" data-turn="'+d+'"')
+const move=(d,ic,name,key)=>btn('spin:'+d,icon(ic)+'<span class="sr-only">'+name+'</span>'+badge(key),'spin metal','data-turn="'+d+'"')
 const skill=(action,art,label,key)=>btn('use:'+action,
-  '<span class="round">'+relic(art)+'<i class="shade"></i><span class="count"></span></span><span class="skillname">'+label+'</span>'+badge(key),'ability','id="skill'+action+'" aria-label="'+label+'"')
+  '<span class="skillname">'+label+'</span><span class="round">'+relic(art)+'<i class="shade"></i><span class="count"></span></span>'+badge(key),'ability','id="skill'+action+'"')
 const glyphButton=(action,glyph,label)=>btn(action,icon(glyph),'metal small-round','id="hud-'+action+'" aria-label="'+label+'"')
 const shortBalance=n=>{
   const divisor=n>=1e6?1e6:1e3
@@ -25,12 +25,13 @@ export class Hud {
           <div class="meter-label heat-line">${icon('flame')}<em id="heatlabel">Heat</em><div class="meter heat"><i id="heat"></i></div><strong id="temp"></strong></div>
         </div>
       </div>
-      <button id="stage" data-do="chart" aria-label="View the route map">
+      <button id="stage" data-do="chart" aria-labelledby="land wave route-action">
         <span id="land"></span>
         <span class="stage-wave"><span id="wave"></span><span id="beads"></span></span>
+        <span id="route-action" hidden>View the route map</span>
       </button>
       <div id="top-tools">
-        <button class="hud-plate" id="wallet" data-do="forge" aria-label="Brass and forge">${relic('coin')}<span id="brass">0</span></button>
+        <button class="hud-plate" id="wallet" data-do="forge">${relic('coin')}<span id="brass">0</span><span class="sr-only">brass · Open the forge</span></button>
         ${glyphButton('mute','sound','Mute audio')}
         ${glyphButton('pause','pause','Pause and settings')}
       </div>
@@ -47,7 +48,7 @@ export class Hud {
       <div id="orders">
         <div class="quick">
         ${btn('helm',icon('target')+'<span id="pilot">Helm</span>'+badge('H'),'quick-btn','id="helm-btn" hidden')}
-        ${btn('speed','1×','quick-btn','id="rate" aria-label="Change game speed"')}
+        ${btn('speed','<span id="pace">1×</span><span id="speed-action" hidden>Change game speed</span>','quick-btn','id="rate" aria-labelledby="pace speed-action"')}
         </div>
         ${btn('forge',relic('forge')+'<span>Forge<small id="craftable"></small></span>'+badge('F'),'bronze','id="forge"')}
       </div>
@@ -92,10 +93,9 @@ export class Hud {
     if(this.lastBrass!==w.brass){
       this.lastBrass=w.brass
       const exact=w.brass.toLocaleString('en-US')
-      $('wallet').ariaLabel=exact+' brass · Open the forge'
-      this.mark('brass',w.brass<1000?exact:'<span>'+exact+'</span><span class="compact">'+shortBalance(w.brass)+'</span>',true)
+      this.mark('brass',w.brass<1000?exact:'<span>'+exact+'</span><span class="compact">'+shortBalance(w.brass)+'<i class="sr-only"> ('+exact+')</i></span>',true)
     }
-    this.mark('rate',o.speed+'×')
+    this.mark('pace',o.speed+'×')
     this.mark('hud-mute',icon(o.mute?'mute':'sound'),true)
     $('hud-mute').ariaLabel=o.mute?'Enable audio':'Mute audio'
     const waiting=w.signals.some(s=>s.kind>1)
@@ -106,7 +106,10 @@ export class Hud {
       button.classList.toggle('urgent',!d&&(id===4&&waiting||id===2&&(w.jam || percent>=78)))
       const cd=d>0?Math.ceil(d/30)+'':''
       button.style.setProperty('--cd',(d/g.stat(max)*100)+'%')
-      if(button.querySelector('.count').textContent!==cd)button.querySelector('.count').textContent=cd
+      if(button.querySelector('.count').textContent!==cd){
+        button.querySelector('.count').textContent=cd
+        button.ariaDescription=cd?'Ready in '+cd+(cd==='1'?' second':' seconds'):''
+      }
       button.setAttribute('aria-disabled',cant||d>0?'true':'false')
     }
     $('helm-btn').hidden=!w.tech[10]

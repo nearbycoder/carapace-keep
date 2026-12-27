@@ -15,8 +15,9 @@
     "test:soak": "node tests/soak.mjs && node tests/refits.mjs",
     "test:media": "node tests/media.mjs",
     "test:layout": "node tests/layout.mjs && node tests/layout.mjs webkit && node tests/layout.mjs firefox && node tests/home-layout.mjs && node tests/home-layout.mjs webkit && node tests/home-layout.mjs firefox",
+    "test:a11y": "node tests/accessibility.mjs chromium webkit firefox",
     "test:browser": "node tests/controls.mjs && node tests/browser.mjs && node tests/lookout.mjs && node tests/site.mjs",
-    "test:all": "npm test && npm run test:soak && npm run test:sightlines && npm run test:media && npm run test:layout && npm run test:long && npm run test:browser",
+    "test:all": "npm test && npm run test:soak && npm run test:sightlines && npm run test:media && npm run test:layout && npm run test:long && npm run test:browser && npm run test:a11y",
     "bench": "node tools/captain.mjs",
     "perf": "node tools/perf.mjs",
     "screens": "node tools/screens.mjs",
@@ -31,6 +32,7 @@
     "@fontsource-variable/cinzel": "6.0.0",
     "@fontsource-variable/nunito-sans": "6.0.1",
     "@fontsource/barlow-semi-condensed": "6.0.1",
+    "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "playwright": "1.66.1",
     "three": "0.188.0"

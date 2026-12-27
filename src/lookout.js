@@ -266,7 +266,7 @@ export class Lookout{
   labels(){
     const action=k=>document.querySelector('[data-do="lens:'+k+'"]')
     action('crew').textContent=['Crew','Oren','Pip'][this.person]
-    action('crew').ariaLabel=['Visit Nima and Oren','Visit Oren','Back to Pip'][this.person]
+    action('crew').ariaLabel=['Crew · Visit Nima and Oren','Oren · Visit the workshop','Pip · Return to the keep'][this.person]
     document.querySelector('.lens-title').firstChild.data=['Lookout ','Nima ','Oren '][this.person]
     document.querySelector('.lens-tip').textContent=this.person?'Tap to wave · Choose '+(this.person===1?'Oren':'Pip')+' to switch views':'Drag to orbit · Tap the scene to bring controls back'
     for(const k of ['freeze','drift']){

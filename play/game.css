@@ -12,6 +12,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html,body,#app{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:#061328;color:var(--paper);font:600 16px/1.4 var(--body);-webkit-tap-highlight-color:transparent}
 #app{position:relative;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -118,6 +119,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;border-radius:
 .spin .ico{width:28px;height:28px}
 .spin kbd,.ability kbd{position:absolute;top:-7px;right:-3px}
 .ability{display:flex;flex-direction:column;align-items:center;isolation:isolate}
+.ability .round{order:-1}
 .round{display:grid;place-items:center;overflow:hidden;position:relative;width:clamp(62px,5.5vw,90px);aspect-ratio:1;border-radius:50%;background:#101729;border:2px solid #f4c868;box-shadow:0 0 0 2px #573226,0 3px 0 2px #764424,inset 0 0 0 3px #a5693c}
 .round .relic{width:92%}
 .shade{position:absolute;inset:0;background:conic-gradient(#06122bdd var(--cd,0%),transparent 0);border-radius:50%}

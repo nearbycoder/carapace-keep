@@ -90,10 +90,10 @@ export class Forge {
     if(status===1)return ' <div class="fitted">'+need(g,id)+'</div>'
     const price=coin(g.price(id))
     const lot=!short&&ok&&id>=90&&g.training(id)
-    const bulk=lot&&lot.count>1?btn('bulk:'+id,'+'+lot.count+' '+coin(lot.cost),'dark-btn purchase','aria-label="Train '+lot.count+' ranks for '+lot.cost+' brass"'):''
+    const bulk=lot&&lot.count>1?btn('bulk:'+id,'+'+lot.count+' '+coin(lot.cost)+'<span class="sr-only"> brass · Train '+lot.count+' ranks of '+grafts[id].name+'</span>','dark-btn purchase'):''
 
-    return btn('buy:'+id,(ok?(id<90?'Fit':'Train'):icon('lock'))+price,ok?'bronze purchase':'subtle purchase',
-      'aria-label="'+(id<90?'Fit ':'Train ')+grafts[id].name+' for '+g.price(id)+' brass"'+(ok?'':' disabled'))+
+    return btn('buy:'+id,(ok?(id<90?'Fit':'Train'):icon('lock'))+price+'<span class="sr-only"> brass · '+grafts[id].name+'</span>',
+      ok?'bronze purchase':'subtle purchase',ok?'':'disabled')+
       bulk+(ok||short&&status>1&&status!==4?'':'<small class="cost-note">'+need(g,id)+'</small>')
   }
   suggest(){

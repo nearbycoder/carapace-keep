@@ -38,7 +38,7 @@ const combos = pairs.map(p => ({ ...p, grafts: p.ids.map(id => byID.get(id)) }))
 | --- | --- |
 | [Cover](https://nearbycoder.github.io/carapace-keep/assets/art/cover.webp) | Unlettered 16∶9 illustration. Keep Pip’s horn and towers in view. |
 | [Gallery](https://nearbycoder.github.io/carapace-keep/#gallery) | Twelve 1920 × 1080 WebP captures. The first is a giant encounter. For a spoiler-light sequence use `sunspoke`, `forge`, `regent` and `lookout`. |
-| [Trailer](https://nearbycoder.github.io/carapace-keep/media/trailer.mp4) · [720p](https://nearbycoder.github.io/carapace-keep/media/trailer-720.mp4) | 54 seconds, 30 fps, H.264 with stereo AAC. The manifest links the 1080p master. |
+| [Trailer](https://nearbycoder.github.io/carapace-keep/media/trailer.mp4) · [720p](https://nearbycoder.github.io/carapace-keep/media/trailer-720.mp4) | 54 seconds, 30 fps, H.264 with stereo AAC. Use `trailer` for 1080p and `trailer720` for the lighter mobile edit. |
 | [Poster](https://nearbycoder.github.io/carapace-keep/media/poster.webp) · [VTT](https://nearbycoder.github.io/carapace-keep/media/trailer.vtt) · [Transcript](https://nearbycoder.github.io/carapace-keep/media/transcript.txt) | Both versions use the same timing. Use an English captions track and keep a transcript link by the player. |
 | [Clean press clip](https://nearbycoder.github.io/carapace-keep/press/gameplay.mp4) | One continuous 7.2-second shot of the moving ring, mines, mirror fire and a giant. 1600 × 900 H.264, 30 fps, 216 frames, silent, no editorial overlays. Take the opening 177 frames for 5.9 seconds. |
 | [Nima, scout](https://nearbycoder.github.io/carapace-keep/assets/sound/nima-pip.mp3) | Isolated in-game voice. “That’s Pip. Six legs, two wings, and the last city in the world.” |

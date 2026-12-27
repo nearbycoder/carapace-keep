@@ -9,7 +9,7 @@ import { shots } from '../tools/takes.mjs'
 const text=p=>readFileSync(p,'utf8')
 const json=p=>JSON.parse(text(p))
 const release=json('release.json')
-const fields=['title','slug','play','repo','cover','screenshots','trailer','poster','captions','transcript','voice','voiceText','voiceName','wasm','upgradeCount','tagline']
+const fields=['title','slug','play','repo','cover','screenshots','trailer','trailer720','poster','captions','transcript','voice','voiceText','voiceName','wasm','upgradeCount','tagline']
 
 test('release manifest resolves below the Pages project prefix and points to real files',()=>{
   assert.deepEqual(Object.keys(release).sort(),fields.sort())
@@ -19,11 +19,12 @@ test('release manifest resolves below the Pages project prefix and points to rea
   assert.equal(release.voice,'assets/sound/'+voices.pip.file+'.mp3')
   assert.equal(release.voiceText,voices.pip.text)
   assert.equal(release.wasm,'play/game.wasm')
+  assert.equal(release.trailer720,'media/trailer-720.mp4')
   const folder='https://nearbycoder.github.io/'+release.slug+'/'
-  const names=['cover','trailer','poster','captions','transcript','voice','wasm'].map(key=>release[key])
+  const names=['cover','trailer','trailer720','poster','captions','transcript','voice','wasm'].map(key=>release[key])
   const screens=[...new Set(release.screenshots)]
   assert.ok(screens.length>=5)
-  for(const file of [...screens,...names,release.play+'index.html','index.html','press/gameplay.mp4','media/trailer-720.mp4']){
+  for(const file of [...screens,...names,release.play+'index.html','index.html','press/gameplay.mp4']){
     assert.ok(new URL(file,folder).href===folder+file)
     const size=statSync(file).size
     assert.ok(size>100&&size<100000000,file+' size')

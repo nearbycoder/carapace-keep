@@ -123,7 +123,7 @@ async function campaign(name,server){
         return {
           menu:document.querySelector('.dialog')?.classList[1],
           level:Number(document.querySelector('#land b').textContent),
-          brass:Number(document.querySelector('#wallet').ariaLabel.split(' ')[0].replaceAll(',','')),
+          brass:Number(document.querySelector('#brass').firstChild.textContent.replaceAll(',','')),
           rescue:document.getElementById('skill4').getAttribute('aria-disabled')==='false',
           pulse:document.getElementById('skill3').getAttribute('aria-disabled')==='false',
           vent:document.getElementById('skill2').getAttribute('aria-disabled')==='false',
