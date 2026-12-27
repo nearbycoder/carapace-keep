@@ -40,6 +40,8 @@ async function verify(path){
   const mime=r.headers.get('content-type')?.split(';')[0]
   const ext=extname(expected)
   if(ext==='.js')assert.ok(['application/javascript','text/javascript'].includes(mime),mime)
+  // The local server sends audio/mpeg. GitHub Pages serves MP3s as audio/mp3.
+  else if(ext==='.mp3')assert.ok([type[ext],'audio/mp3'].includes(mime),expected+' · '+mime)
   else assert.equal(mime,type[ext],expected+' · '+mime)
   const bytes=Buffer.from(await r.arrayBuffer())
   assert.ok(bytes.equals(readFileSync(expected)),expected+' differs from checkout')
