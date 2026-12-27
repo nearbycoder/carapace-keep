@@ -1,0 +1,9 @@
+.work/
+node_modules/
+.DS_Store
+*.dat
+*.latents
+*.wav
+*.log
+.blood/
+*.tmp

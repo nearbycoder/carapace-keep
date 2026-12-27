@@ -1,0 +1,259 @@
+namespace sim
+
+priv fn cleared(w: World) -> i32 {
+    w.leg - 1 + flag(w.phase == 1 || w.phase == 3)
+}
+
+priv fn rank_limit(id: i32) -> i32 { if id >= 90 { 30 } else { 1 } }
+
+@export("game_gate")
+pub fn game_gate(id: i32) -> i32 { gate(id) }
+
+priv fn gate(id: i32) -> i32 {
+    if id < 0 || id >= 99 { return 100000 }
+    if id >= 90 { return 3 }
+    let start: i32 = match id / 10 {
+        1 => 1,
+        4 => 2,
+        5 => 4,
+        6 => 3,
+        7 => 1,
+        8 => 1,
+        _ => 0,
+    }
+    let depth: i32 = match id % 10 {
+        0 => 0,
+        1 | 2 => 1,
+        3 | 4 => 3,
+        5 | 6 => 6,
+        7 | 8 => 10,
+        _ => 14,
+    }
+    max(start, depth)
+}
+
+@export("game_parent")
+pub fn game_parent(id: i32) -> i32 { parent(id) }
+
+priv fn parent(id: i32) -> i32 {
+    if id < 0 || id >= 99 { return -1 }
+    if id >= 90 { return (id - 90) * 10 }
+    if id % 10 == 0 { return -1 }
+    if id % 10 == 1 { return id - 1 }
+    id - 2
+}
+
+priv fn cost(id: i32, rank: i32) -> i32 {
+    if id >= 90 { return 82 + 29 * rank + 4 * rank * rank }
+    match id {
+        0 => 24,
+        10 => 30,
+        11 => 24,
+        40 | 50 | 60 => 85,
+        72 => 82,
+        _ => match id % 10 {
+            0 => 32,
+            1 | 2 => 54,
+            3 | 4 => 88,
+            5 | 6 => 168,
+            7 | 8 => 255,
+            _ => 360,
+        },
+    }
+}
+
+@export("game_price")
+pub fn price(w: World, id: i32) -> i32 {
+    if id < 0 || id >= 99 { return 0 }
+    cost(id, w.tech[id.to_u64()])
+}
+
+// 0 ready, 1 fully grown, 2 missing a crossing, 3 missing a root,
+// 4 short of brass, 5 missing the other path at the crown.
+@export("game_status")
+pub fn status(w: World, id: i32) -> i32 {
+    if id < 0 || id >= 99 || w.tech[id.to_u64()] >= rank_limit(id) { return 1 }
+    if cleared(w) < gate(id) { return 2 }
+    let p = parent(id)
+    if p >= 0 && w.tech[p.to_u64()] == 0 { return 3 }
+    if id < 90 && id % 10 == 9 && w.tech[(id - 1).to_u64()] == 0 { return 5 }
+    if w.brass < price(w, id) { return 4 }
+    0
+}
+
+priv fn sockets(w: World) -> i32 {
+    1 + w.tech[TWIN] + w.tech[VAULT] + w.tech[FLASK] + w.tech[LANCE] + w.tech[HIVE] + min(2, w.molts)
+}
+
+priv fn shell_max(w: World) -> i32 {
+    135 + 45 * w.molts + 42 * w.tech[PLATE] + 12 * w.tech[T_SHELL] + 60 * w.tech[CANOPY] + 60 * flag(w.aspect == 1)
+}
+
+priv fn heat_max(w: World) -> i32 {
+    100 + 30 * w.tech[FLUE] + 6 * w.tech[T_HEAT] + 20 * flag(w.boon == 2)
+}
+
+priv fn turn_rate(w: World) -> i32 {
+    6 + 2 * w.tech[GEAR] + 3 * flag(w.aspect == 2) - flag(w.aspect == 1)
+}
+
+priv fn half_arc(w: World) -> i32 {
+    34 + 9 * w.tech[SPOT] + 12 * flag(w.mode == 1) + 6 * flag(w.aspect == 1)
+}
+
+priv fn vent_time(w: World) -> i32 { 300 - w.tech[PLUME] * 90 - 45 * flag(w.aspect == 2) }
+priv fn pulse_time(w: World) -> i32 { 450 - w.tech[HORN] * 120 }
+priv fn line_time(w: World) -> i32 { 210 - 90 * w.tech[HOOK] }
+priv fn power(w: World) -> i32 { 14 + 4 * w.molts + 2 * w.tech[T_POWER] }
+priv fn pulse_power(w: World) -> i32 { 22 + w.molts * 9 + 5 * w.tech[T_PULSE] }
+priv fn ward_start(w: World) -> i32 { w.tech[WARD] * 32 + 20 * flag(w.aspect == 1) }
+priv fn forage(w: World) -> i32 { (2 + w.molts * 2) * (1 + w.tech[SALARY]) }
+
+@export("game_stat")
+pub fn game_stat(w: World, id: i32) -> i32 { stat(w, id) }
+
+priv fn stat(w: World, id: i32) -> i32 {
+    match id {
+        0 => shell_max(w),
+        1 => heat_max(w),
+        2 => sockets(w),
+        3 => turn_rate(w),
+        4 => half_arc(w),
+        5 => vent_time(w),
+        6 => pulse_time(w),
+        7 => line_time(w),
+        8 => power(w) + w.tech[BORE] * 6,
+        9 => pulse_power(w),
+        10 => cleared(w),
+        11 => forage(w),
+        12 => 1 + w.tech[SKIP],
+        13 => 30 - w.tech[DRUM] * 5,
+        14 => 24 + flag(w.mode == 1) * 12,
+        15 => 20 + w.tech[IRON] * 16 + w.tech[T_CHAIN] * 4,
+        16 => power(w) + w.tech[FOCUS] * 10 + w.tech[T_GLASS] * 4,
+        17 => power(w) / 2 + 5 + w.tech[T_MIX] * 4,
+        18 => power(w) / 2 + 4 + w.tech[T_WASP] * 3 + 7 * flag(w.aspect == 3),
+        19 => ward_start(w),
+        20 => w.tech[MAIL] * 2 + 3 * flag(w.aspect == 1),
+        21 => 10 + w.tech[DEW] * 5 + w.tech[FLUE] + 3 * w.molts,
+        22 => 28 + w.tech[FLASH] * 28 + 4 * w.tech[T_MIX],
+        23 => 300 + w.tech[GUIDE] * 150,
+        24 => charter(w, w.left),
+        25 => charter(w, w.right),
+        26 => quota(w.contract),
+        27 => prize(w.leg),
+        28 => prize(w.leg + 1),
+        29 => watch_rank(w),
+        30 => star_goal(w.watch),
+        31 => star_arc(w),
+        32 => star_speed(w.watch),
+        33 => star_reward(w.watch),
+        34 => night_risk(1),
+        35 => night_risk(2),
+        36 => night_risk(3),
+        37 | 38 | 39 => star_speed(id - 36),
+        40 | 41 | 42 => star_goal(id - 39),
+        43 | 44 | 45 => star_reward(id - 42),
+        46 => star_locked(w),
+        47 => star_dir(w),
+        _ => 0,
+    }
+}
+
+priv fn offset(slot: u64) -> i32 {
+    match slot {
+        0 => 0,
+        1 => 180,
+        2 => 90,
+        3 => 270,
+        4 => 45,
+        5 => 225,
+        6 => 135,
+        _ => 315,
+    }
+}
+
+@export("game_mount")
+pub fn mount(mut w: World, slot: i32, kind: i32) -> i32 {
+    if slot < 0 || slot >= sockets(w) || kind < 1 || kind > 4 { return 0 }
+    if kind == 2 && w.tech[FLASK] == 0 { return 0 }
+    if kind == 3 && w.tech[LANCE] == 0 { return 0 }
+    if kind == 4 && w.tech[HIVE] == 0 { return 0 }
+    let k = slot.to_u64()
+    w.guns[k].kind = kind
+    w.guns[k].dir = wrap(w.bearing + offset(k))
+    1
+}
+
+priv fn new_slot(mut w: World, kind: i32) {
+    let k = (sockets(w) - 1).to_u64()
+    w.guns[k] = Gun { kind, delay: 0, shot: 0, dir: wrap(w.bearing + offset(k)), streak: 0, target: 0 }
+}
+
+@export("game_buy")
+pub fn buy(mut w: World, id: i32) -> i32 {
+    if status(w, id) != 0 { return 0 }
+    let old_hp = shell_max(w)
+    let old_slots = sockets(w)
+    let amount = price(w, id)
+    w.brass -= amount
+    w.spent += amount
+    w.tech[id.to_u64()] += 1
+    w.hp += shell_max(w) - old_hp
+    if id == 10 { w.pilot = 1 }
+    if id == 23 { w.shield = min(90, w.shield + 32) }
+    if sockets(w) > old_slots {
+        let kind: i32 = match id { 40 => 2, 50 => 3, 72 => 4, _ => 1 }
+        new_slot(mut w, kind)
+    }
+    w.last_buy = id
+    emit(mut w, 20, w.bearing, 220, 0, 0, amount, id)
+    1
+}
+
+// Rebuilding at a well is always free. Preserve the number of unrepaired
+// shell points so dismantling and refitting a plate cannot be used to heal.
+@export("game_refund")
+pub fn refund(mut w: World) -> i32 {
+    if w.phase != 1 && w.phase != 3 { return 0 }
+    let delta = shell_max(w) - w.hp
+    let amount = w.spent
+    w.brass = min(100000000, w.brass + amount)
+    w.spent = 0
+    for i in 0..99 { w.tech[i] = 0 }
+    w.hp = max(1, shell_max(w) - delta)
+    w.shield = 0
+    w.pilot = 0
+    w.last_buy = -1
+    for i in 0..8 { w.guns[i].kind = if i < sockets(w).to_u64() { 1 } else { 0 } }
+    amount
+}
+
+@export("game_aspect")
+pub fn aspect(mut w: World, kind: i32) -> i32 {
+    if w.phase != 1 || w.molts == 0 || kind < 1 || kind > 3 { return 0 }
+    let delta = shell_max(w) - w.hp
+    w.aspect = kind
+    w.hp = max(1, shell_max(w) - delta)
+    if w.leg == w.molts * 6 { w.history[(w.molts - 1).to_u64()] = kind }
+    1
+}
+
+@export("game_offline")
+pub fn offline(mut w: World, seconds: i32) -> i32 {
+    let amount = min(max(0, seconds), 14400) / 60 * forage(w)
+    let before = w.brass
+    gain(mut w, amount)
+    w.brass - before
+}
+
+// A workshop comparison uses the very same derived statistics as combat.
+// The trial rank is always restored before returning to the host.
+@export("game_preview")
+pub fn game_preview(mut w: World, id: i32, field: i32) -> i32 {
+    if id < 0 || id >= 99 || w.tech[id.to_u64()] >= rank_limit(id) { return stat(w, field) }
+    w.tech[id.to_u64()] += 1
+    let value = stat(w, field)
+    w.tech[id.to_u64()] -= 1
+    value
+}

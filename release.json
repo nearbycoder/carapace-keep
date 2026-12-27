@@ -1,0 +1,31 @@
+{
+  "title": "Carapace Keep",
+  "slug": "carapace-keep",
+  "play": "play/",
+  "repo": "https://github.com/nearbycoder/carapace-keep",
+  "cover": "assets/art/cover.webp",
+  "screenshots": [
+    "media/screens/regent.webp",
+    "media/screens/sunspoke.webp",
+    "media/screens/forge.webp",
+    "media/screens/gatekeeper.webp",
+    "media/screens/outposts.webp",
+    "media/screens/lookout.webp",
+    "media/screens/mother.webp",
+    "media/screens/fire.webp",
+    "media/screens/bridge.webp",
+    "media/screens/watch.webp",
+    "media/screens/nima.webp",
+    "media/screens/oren.webp"
+  ],
+  "trailer": "media/trailer.mp4",
+  "poster": "media/poster.webp",
+  "captions": "media/trailer.vtt",
+  "transcript": "media/transcript.txt",
+  "voice": "assets/sound/nima-pip.mp3",
+  "voiceText": "That’s Pip. Six legs, two wings, and the last city in the world.",
+  "voiceName": "Nima, scout",
+  "wasm": "play/game.wasm",
+  "upgradeCount": 90,
+  "tagline": "Your fortress has six legs."
+}

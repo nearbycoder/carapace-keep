@@ -1,0 +1,205 @@
+namespace sim
+
+// Fixed-point simulation. One step is 1/30 second. Angles are degrees clockwise
+// from north. One shell radius is 250 paces. All ABI records contain only i32s.
+// The browser allocates a zeroed World in WASM memory and reads it in place.
+// Combat takes a value snapshot of a Unit before mutating the same slot.
+// A nest can even reuse its slot for a hatchling in the middle of a hit.
+@repr(C) @derive(Copy)
+pub struct Unit {
+    serial: i32
+    kind: i32
+    hp: i32
+    life: i32
+    a: i32
+    r: i32
+    speed: i32
+    drift: i32
+    age: i32
+    clock: i32
+    burn: i32
+    wet: i32
+    stun: i32
+    slow: i32
+    hit: i32
+    mark: i32
+    shell: i32
+    side: i32
+    lunge: i32
+}
+
+@repr(C) @derive(Copy)
+pub struct Gun {
+    kind: i32
+    delay: i32
+    shot: i32
+    dir: i32
+    streak: i32
+    target: i32
+}
+
+@repr(C) @derive(Copy)
+pub struct Signal {
+    kind: i32
+    a: i32
+    r: i32
+    age: i32
+    fill: i32
+    value: i32
+    serial: i32
+}
+
+// Compact event ring carries ballistic trails, hits, numbers and sound cues.
+// No game decision ever reads it. A spectator may skip frames without changing play.
+@repr(C) @derive(Copy)
+pub struct Event {
+    kind: i32
+    a: i32
+    r: i32
+    b: i32
+    s: i32
+    power: i32
+    detail: i32
+}
+
+@repr(C)
+pub struct World {
+    version: i32
+    seed: i32
+    rng: i32
+    phase: i32
+    mode: i32
+    leg: i32
+    biome: i32
+    track: i32
+    left: i32
+    right: i32
+    boon: i32
+    aspect: i32
+    molts: i32
+    route_seed: i32
+    variant: i32
+    total: i32
+    tick: i32
+    wave: i32
+    waves: i32
+    until: i32
+    wave_time: i32
+    next_pack: i32
+    packs: i32
+    heading: i32
+    boss: i32
+    boss_type: i32
+    boss_done: i32
+    escort: i32
+    launched: i32
+    saved: i32
+    need: i32
+    missed: i32
+    rescues: i32
+    next_flare: i32
+    guard: i32
+    hp: i32
+    shield: i32
+    heat: i32
+    jam: i32
+    vent: i32
+    wings: i32
+    pulse: i32
+    recall: i32
+    flare: i32
+    hurt: i32
+    grace: i32
+    revives: i32
+    retries: i32
+    bearing: i32
+    aim: i32
+    pilot: i32
+    manual: i32
+    spin: i32
+    swept: i32
+    surge: i32
+    storm_lock: i32
+    warning: i32
+    gust: i32
+    squall: i32
+    blocked: i32
+    parries: i32
+    charge: i32
+    brass: i32
+    spent: i32
+    earned: i32
+    income: i32
+    kills: i32
+    run_kills: i32
+    hits: i32
+    shots: i32
+    rebounds: i32
+    chain: i32
+    combo: i32
+    best: i32
+    cells: i32
+    blooms: i32
+    drones: i32
+    mine: i32
+    line: i32
+    serial: i32
+    event_id: i32
+    last_buy: i32
+    contract: i32
+    work: i32
+    medals: [i32; 5]
+    watch: i32
+    vigil: i32
+    lacquer: i32
+    watches: [i32; 3]
+    beacon: i32
+    chase: i32
+    lit: i32
+    stars: i32
+    history: [i32; 3]
+    tech: [i32; 99]
+    guns: [Gun; 8]
+    signals: [Signal; 36]
+    units: [Unit; 96]
+    events: [Event; 256]
+}
+
+@export("game_size")
+pub fn game_size() -> i32 { std.mem.size_of<World>().to_i32() }
+
+priv fn min(a: i32, b: i32) -> i32 { if a < b { a } else { b } }
+priv fn max(a: i32, b: i32) -> i32 { if a > b { a } else { b } }
+priv fn abs(a: i32) -> i32 { if a < 0 { -a } else { a } }
+priv fn wrap(a: i32) -> i32 { ((a % 360) + 360) % 360 }
+priv fn turn(a: i32, b: i32) -> i32 { wrap(b - a + 180) - 180 }
+priv fn arc(a: i32, b: i32) -> i32 { abs(turn(a, b)) }
+priv fn less(x: i32) -> i32 { max(0, x - 1) }
+priv fn flag(x: bool) -> i32 { if x { 1 } else { 0 } }
+priv fn gap(a: i32, r: i32, b: i32, s: i32) -> i32 {
+    abs(r - s) + arc(a, b) * min(r, s) / 64
+}
+
+priv fn roll(mut w: World, bound: i32) -> i32 {
+    w.rng = ((w.rng.to_i64() * 48271) % 2147483647).to_i32()
+    w.rng % bound
+}
+
+priv fn emit(mut w: World, kind: i32, a: i32, r: i32, b: i32, s: i32, power: i32, detail: i32) {
+    w.events[(w.event_id % 256).to_u64()] = Event { kind, a, r, b, s, power, detail }
+    w.event_id = (w.event_id + 1) % 1073741824
+}
+
+priv fn gain(mut w: World, amount: i32) {
+    w.brass = min(100000000, w.brass + amount)
+    w.earned = min(100000000, w.earned + amount)
+    w.income = min(100000000, w.income + amount)
+}
+
+priv fn heal(mut w: World, amount: i32) {
+    let h = min(amount, shell_max(w) - w.hp)
+    if h > 0 {
+        w.hp += h
+        emit(mut w, 10, 0, 0, 0, 0, h, 0)
+    }
+}

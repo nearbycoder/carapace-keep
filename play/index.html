@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=yes">
+<meta name="theme-color" content="#101b32">
+<meta name="description" content="Spin the defenses of a walking city. A single-player tower defense adventure on the back of Pip, the last atlas beetle.">
+<meta property="og:image" content="https://nearbycoder.github.io/carapace-keep/assets/art/cover.webp">
+<title>Play Carapace Keep</title>
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="../assets/fonts/cinzel-latin-wght-normal.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="../assets/art/relics.webp">
+<link rel="stylesheet" href="../assets/type.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main id="app" aria-label="Carapace Keep">
+  <canvas id="scene" tabindex="-1" role="img" aria-label="Pip, a giant beetle carrying a city across the desert. Aim the rotating guns at swarms."></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <section id="hud" aria-label="March controls"></section>
+  <div id="veil" hidden></div>
+  <div id="message" role="status" aria-live="polite"></div>
+  <div id="voice" aria-live="polite" hidden></div>
+  <div id="controller" role="status" hidden></div>
+  <aside id="loading">
+    <span class="load-icon"></span>
+    <strong>Carapace Keep</strong>
+    <div class="load-track"><i></i></div>
+    <p id="load-copy">Hoisting the city gates…</p>
+    <noscript>Enable JavaScript and WebAssembly to play this game.</noscript>
+  </aside>
+  <input type="file" id="load-save" accept=".json,application/json" hidden aria-hidden="true">
+</main>
+<script type="module" src="keep.js"></script>
+</body>
+</html>

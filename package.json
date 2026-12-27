@@ -1,0 +1,38 @@
+{
+  "name": "carapace-keep",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "art": "node tools/art.mjs",
+    "sim": "sh tools/build-sim.sh",
+    "check:sim": "sh tools/build-sim.sh --all-errors check && sh tools/build-sim.sh lint",
+    "build": "npm run sim && node tools/build.mjs",
+    "web": "node tools/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:soak": "node tests/soak.mjs && node tests/refits.mjs",
+    "test:media": "node tests/media.mjs",
+    "test:layout": "node tests/layout.mjs && node tests/layout.mjs webkit && node tests/layout.mjs firefox && node tests/home-layout.mjs && node tests/home-layout.mjs webkit && node tests/home-layout.mjs firefox",
+    "test:browser": "node tests/controls.mjs && node tests/browser.mjs && node tests/lookout.mjs && node tests/site.mjs",
+    "test:all": "npm test && npm run test:soak && npm run test:sightlines && npm run test:media && npm run test:layout && npm run test:long && npm run test:browser",
+    "bench": "node tools/captain.mjs",
+    "perf": "node tools/perf.mjs",
+    "screens": "node tools/screens.mjs",
+    "film": "node tools/film.mjs --roll && node tools/mix.mjs && node tools/edit.mjs",
+    "verify": "node tools/verify.mjs",
+    "test:road": "node tests/road.mjs",
+    "test:long": "npm run test:road && node tests/late-layout.mjs && node tests/late-layout.mjs webkit && node tests/late-layout.mjs firefox",
+    "test:sightlines": "node tests/sightlines.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/alegreya": "6.0.1",
+    "@fontsource-variable/cinzel": "6.0.0",
+    "@fontsource-variable/nunito-sans": "6.0.1",
+    "@fontsource/barlow-semi-condensed": "6.0.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "three": "0.188.0"
+  }
+}

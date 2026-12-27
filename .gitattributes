@@ -1,0 +1,19 @@
+* text=auto
+*.blood text eol=lf
+*.sh text eol=lf
+*.wasm binary
+*.woff2 binary
+*.webp binary
+*.png binary
+*.mp4 binary
+*.mp3 binary
+*.flac binary
+# These files retain the original upstream line endings and whitespace.
+assets/fonts/*-OFL.txt -text -whitespace
+assets/THREE-LICENSE.txt -text -whitespace
+licenses/** -text -whitespace
+# The JS bundle includes Three.js shader string literals.
+play/keep.js linguist-generated=true -whitespace
+assets/home.js linguist-generated=true
+src/data.js linguist-generated=true
+upgrades.json linguist-generated=true

@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Two for the road",
+    "ids": [0, 1],
+    "tip": "Turn one cannon toward a pack with a second pack directly behind Pip. Both cannons can bounce a shot twice, hitting up to three targets apiece."
+  },
+  {
+    "name": "Cooking with light",
+    "ids": [40, 54],
+    "tip": "Fit a mortar and a mirror lance side by side. Coat a pack in sap, then turn the beam through it to trigger a burst and a stun."
+  },
+  {
+    "name": "The rescue flare",
+    "ids": [89, 49],
+    "tip": "Cast Rescue as a crowd closes in. The free pulse from Beacon Chain sets enemies alight even while your regular pulse is cooling."
+  }
+]

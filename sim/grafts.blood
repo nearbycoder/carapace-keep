@@ -1,0 +1,124 @@
+namespace sim
+
+// Names and dossiers are extracted from these declarations for the workshop.
+// Each row is a stable save slot. The rings of a branch are 0, 1/2, 3/4,
+// 5/6, 7/8, 9. The two paths meet again at the crown.
+
+// @branch Foundry | Brass guns & ricochets | cannon
+priv const TWIN: u64 = 0 // Twin Trunnion | Open a second socket with a brass cannon opposite the first. | socket
+priv const SKIP: u64 = 1 // Skipping Stone | Cannon balls ricochet to one extra target. | rebound
+priv const BORE: u64 = 2 // Rifled Bronze | Add 6 damage to every brass cannon hit. | cannon
+priv const LONG: u64 = 3 // Long Carom | Shots can bounce 230 paces farther. | rebound
+priv const GRAPE: u64 = 4 // Grape Cluster | Each fourth cannon volley fires a second, full-power shot. | volley
+priv const RETAIN: u64 = 5 // Perfect Circle | Bounces keep 100% of damage instead of 70%. | rebound
+priv const BREACH: u64 = 6 // Gate Cracker | Cannons strip plating on impact and deal 40% more to giants. | crack
+priv const SPLINTER: u64 = 7 // Stinging Shards | The last bounce sprays nearby targets for half damage. | burst
+priv const DRUM: u64 = 8 // Drum Loader | Brass cannons reload 5 ticks sooner. | speed
+priv const FINALE: u64 = 9 // Brass Orchestra | Every sixth cannon volley jumps twice more and ignites its targets. | flame
+
+// @branch Automata | Aim & salvage | helm
+priv const HELM: u64 = 10 // Clockwork Helm | Track threats automatically. Manual turns take priority for two seconds. | helm
+priv const RAKE: u64 = 11 // Brass Rake | Sweep up all loose salvage, even outside firing arcs. | magnet
+priv const SPOT: u64 = 12 // Glass Lookout | Widen every firing half-angle by 9°. | sight
+priv const MELT: u64 = 13 // Pocket Smelter | Every fourth kill drops 2 additional brass. | coin
+priv const VALVE: u64 = 14 // Relief Valve | Automatically vent at 85% heat when ready. | wing
+priv const NET: u64 = 15 // Lantern Net | Auto-rescue stragglers after 5 seconds. Heavy caravans need half the aim time. | rope
+priv const ADAPT: u64 = 16 // Threat Ledger | Helm gives priority to exposed joints and ranged attackers. | sight
+priv const SALARY: u64 = 17 // Night Shift | Double capped offline earnings and gain 3 brass every 15 seconds in combat. | coin
+priv const WATCH: u64 = 18 // Bell Keeper | Trigger a ready pulse automatically if three threats close in. | burst
+priv const REDLINE: u64 = 19 // Second Watch | Automated helm turns at full speed and gains the manual aiming bonus. | helm
+
+// @branch Bastion | Armor & retaliation | shield
+priv const PLATE: u64 = 20 // Cobalt Plates | Add 42 maximum shell and reinforce the new plates immediately. | shield
+priv const MAIL: u64 = 21 // Woven Mail | Reduce each incoming hit by 2, to a minimum of 1. | shield
+priv const SPIKE: u64 = 22 // Acacia Spines | A close attacker takes 24 damage each time it strikes. | spike
+priv const WARD: u64 = 23 // Ward Drum | Start each crossing with a 32-point barrier. Gain it now. | ward
+priv const STOMP: u64 = 24 // Thunder Step | A heavy footfall hits and stuns nearby ground threats every 7 seconds. | stomp
+priv const DOME: u64 = 25 // Dawn Dome | Each new wave replenishes 24 barrier, up to 90. | ward
+priv const ECHO: u64 = 26 // Echo Plates | Any hit to the shell charges the pulse 1 second faster. | burst
+priv const VAULT: u64 = 27 // Gatehouse | Open another socket and fit it with a brass cannon. | socket
+priv const RAM: u64 = 28 // Horn Butler | Charge straight ahead with each pulse, doubling damage in front of Pip. | horn
+priv const LAST: u64 = 29 // Last Lantern | Once per crossing, survive a lethal blow with half a shell and invulnerability. | lantern
+
+// @branch Pinion | Speed & heat | wing
+priv const GEAR: u64 = 30 // Saffron Ratchet | Turn the ring 2° faster per tick. | speed
+priv const FLUE: u64 = 31 // High Chimneys | Gain 30 heat capacity. | heat
+priv const GYRO: u64 = 32 // Flywheel | Spin 90° to supercharge all guns for 2 seconds, +30% damage. | spin
+priv const DEW: u64 = 33 // Dew Collector | Passive cooling sheds 5 more heat per second. | wing
+priv const WHIP: u64 = 34 // Rim Whip | Each quarter turn also sweeps nearby threats for 12 damage. | spin
+priv const GUST: u64 = 35 // Downburst | Venting flings nearby threats back 210 paces and briefly stuns them. | burst
+priv const RESET: u64 = 36 // Fast Escapement | A half turn trims 8 ticks from all current reloads. | speed
+priv const PLUME: u64 = 37 // Blue Plume | Vent 3 seconds sooner and gain 7 barrier on each use. | wing
+priv const WIND: u64 = 38 // Slipstream | While wings are open, guns reload twice as fast. | speed
+priv const STORM: u64 = 39 // Copper Cyclone | A full turn discharges a free pulse, at most once every 5.5 seconds. | spin
+
+// @branch Alembic | Fire & sap reactions | flask
+priv const FLASK: u64 = 40 // Sap Mortar | Fit a new socket with a mortar. Sticky splashes slow targets and prime a reaction. | flask
+priv const FIRE: u64 = 41 // Cinder Caps | Every third cannon volley sets targets alight for 3 seconds. | flame
+priv const SYRUP: u64 = 42 // Amber Rain | Increase mortar splash radius from 245 to 370 paces. | splash
+priv const CHAR: u64 = 43 // Pitch Black | Burning targets take 6 damage per second instead of 3. | flame
+priv const GLUE: u64 = 44 // Root Sugar | Mortar splashes stun for half a second on top of slowing. | root
+priv const FLASH: u64 = 45 // Flash Boil | Fire plus sap erupts for 56 damage instead of 28. | burst
+priv const HAZE: u64 = 46 // Perfume Still | A mortar splash strips enemy plating. | crack
+priv const FUSE: u64 = 47 // Salt Wick | Fire plus sap also scorches everyone within 275 paces. | flame
+priv const OIL: u64 = 48 // Resin Veil | Venting coats all enemies within 850 paces in sticky sap. | splash
+priv const SUN: u64 = 49 // Bottled Sun | Pulse ignites every enemy it hits, triggering sap reactions. | sun
+
+// @branch Mirrors | Light & piercing | ray
+priv const LANCE: u64 = 50 // Mirror Lance | Fit a new socket with a beam that hits every target along a narrow line. | ray
+priv const WIDE: u64 = 51 // Fan of Light | Double the beam half-width from 8° to 16°. | sight
+priv const FOCUS: u64 = 52 // Glass Kiln | Add 10 damage to mirror beams. | ray
+priv const BACK: u64 = 53 // Rear Prism | Each lance projects a second beam in the opposite direction. | prism
+priv const SCALD: u64 = 54 // Hot Glass | Mirror light ignites enemies. Combine with sap. | flame
+priv const CUT: u64 = 55 // Lens Cutter | Mirror beams cut straight through armor and giant wards. | crack
+priv const GLEAM: u64 = 56 // Dew Lens | A beam hitting sap refunds 5 heat per soaked target. | wing
+priv const SCAN: u64 = 57 // Sweep Array | Each quarter turn fires a free beam along the main sight. | spin
+priv const POLISH: u64 = 58 // Diamond Polish | A beam leaving three or more hit marks grants 5 barrier. | ward
+priv const ZENITH: u64 = 59 // Double Noon | Two additional beams fire at right angles to each lance. | sun
+
+// @branch Anchors | Chains & crowd control | mine
+priv const CHAIN: u64 = 60 // Anchor Mine | Drag a spiked mine at 510 paces along the main sight. It strikes every half second. | mine
+priv const BARB: u64 = 61 // Fishhooks | Mine hits snare for 2 seconds. | rope
+priv const IRON: u64 = 62 // Iron Heart | Increase mine impact from 20 to 36. | mine
+priv const TETHER: u64 = 63 // Long Leash | Drag mines in and out between 375 and 755 paces. | rope
+priv const REEF: u64 = 64 // Black Reef | Mines also strike airborne targets and ranged attackers. | spike
+priv const PAIR: u64 = 65 // Counterweight | Tow a second anchor opposite the first. | mine
+priv const WIRE: u64 = 66 // Live Wire | Mine chains strike enemies between anchor and shell. | ray
+priv const REEL: u64 = 67 // Winch Brake | A mine contact removes 3 ticks of vent cooldown. | speed
+priv const CHARGE: u64 = 68 // Fire Pots | Mines set their victims ablaze. | flame
+priv const QUAKE: u64 = 69 // Fault Line | Vent to detonate a full ring at anchor range for 80 damage. | burst
+
+// @branch Garden | Healing & living weapons | leaf
+priv const BUD: u64 = 70 // Repair Garden | Sprout a garden that restores 4 shell every 6 seconds. | leaf
+priv const SAP: u64 = 71 // Honey Gourd | Venting restores 7 shell. | drop
+priv const HIVE: u64 = 72 // Wasp Nursery | Open a socket with a hive. Wasps seek threats in every direction. | bee
+priv const DRINK: u64 = 73 // Sweetroot | Every 8 kills restore 5 shell. | leaf
+priv const STING: u64 = 74 // Blue Stinger | Wasps mark targets to take 35% more damage for 3 seconds. | sight
+priv const NECTAR: u64 = 75 // Night Bloom | Garden heals 4 more per cycle below half shell. | leaf
+priv const BROOD: u64 = 76 // Queen Cell | Each hive launches two independent seekers. | bee
+priv const MOSS: u64 = 77 // Living Wall | Excess garden healing becomes barrier, up to 90. | ward
+priv const POLLEN: u64 = 78 // Gold Pollen | Wasps dust their targets with reactive sap. | splash
+priv const CANOPY: u64 = 79 // Hanging Orchard | Triple garden ticks while wings are spread and grow 60 maximum shell. | leaf
+
+// @branch Convoy | Friends & support | flag
+priv const HOOK: u64 = 80 // Silk Cable | Cast the rescue line 3 seconds sooner and double directional pickup speed. | rope
+priv const TRADE: u64 = 81 // Spice Exchange | Earn 8 additional brass per rescue. | coin
+priv const ARROW: u64 = 82 // Sand Skiff | A companion skiff fires at the nearest enemy every 2 seconds. | skiff
+priv const TENT: u64 = 83 // Field Surgery | Rescue crews patch 12 shell on arrival. | drop
+priv const HORN: u64 = 84 // War Horn | Pulse cooldown falls from 15 to 11 seconds. | horn
+priv const BANK: u64 = 85 // Waystation Bank | At each well, collect 12 brass plus 7 per outpost. | coin
+priv const RALLY: u64 = 86 // Rally Signal | A rescue instantly readies all mounted weapons. | flag
+priv const GUIDE: u64 = 87 // Map of Stars | Keep a signal alive 5 seconds longer and earn 12 brass at every wave start. | lantern
+priv const PARADE: u64 = 88 // Royal Escort | A second skiff joins the first and attacks from the other flank. | skiff
+priv const LIGHT: u64 = 89 // Beacon Chain | Every rescue releases a free pulse and grants 12 barrier. | lantern
+
+// @training
+priv const T_POWER: u64 = 90 // Tempered Barrels | +2 base volley damage per rank. | cannon
+priv const T_YIELD: u64 = 91 // Assay Office | +5% end-of-crossing bounty per rank. | coin
+priv const T_SHELL: u64 = 92 // Deep Carapace | +12 maximum shell per rank. | shield
+priv const T_HEAT: u64 = 93 // Bellows | +6 heat capacity per rank. | wing
+priv const T_MIX: u64 = 94 // Strong Spirits | +4 mortar and reaction damage per rank. | flask
+priv const T_GLASS: u64 = 95 // Crystal Facets | +4 lance damage per rank. | ray
+priv const T_CHAIN: u64 = 96 // Dense Links | +4 anchor damage per rank. | mine
+priv const T_WASP: u64 = 97 // Bee Bread | +3 damage per wasp per rank. | bee
+priv const T_PULSE: u64 = 98 // Deep Drums | +5 pulse damage per rank. | burst

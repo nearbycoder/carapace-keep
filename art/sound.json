@@ -1,0 +1,349 @@
+{
+  "march": {
+    "seconds": 86,
+    "caption": {
+      "description": "Original instrumental orchestral desert adventure game score. A proud lovable giant beetle marches across cinnamon dunes with a city on his back. Rolling interlocked deep frame drums and hand percussion drive a steady loping 102 BPM pulse, a woody low double reed introduces a yearning resolute rising melody answered by plucked oud, shivering bowed strings and shimmering hammered dulcimer. Lift into a broad heroic call over rolling bass drums and warm low brass, thin to one reed and return to the opening pulse for a smooth loop. Spacious warm acoustic recording, colorful dynamics, memorable and uplifting, room for combat sounds. Purely instrumental, no vocal or speech."
+    }
+  },
+  "tempest": {
+    "seconds": 84,
+    "caption": {
+      "description": "An original cinematic instrumental boss battle score for a desert fantasy strategy game. Driving 130 BPM syncopated hand drums and enormous low skin drums like a galloping siege engine. Dark urgent strings pulse under a bold low double reed horn melody. Angular oud figures and flashes of hammer dulcimer, swelling brass, a breathless break to a lone reed over ticking rims, an immense heroic final crescendo into a decisive ringing last drum and brief decay. Rich clear acoustic recording with weight and grit, intimate and majestic. Entirely instrumental, no voice, no chanting."
+    }
+  },
+  "watering-hole": {
+    "seconds": 79,
+    "caption": {
+      "description": "Original instrumental fantasy game music for a peaceful caravan stop by a desert spring at twilight. Quiet and intimate, 74 BPM, elegant fingerpicked oud ostinato and an expressive low wood reed take turns with glimmering strings of a hammered dulcimer, very soft little clay hand drum taps, warm sustained cello. A slow bittersweet rising melody falls away, gently flowers again with a little more hope, ends resting on a low held note and ringing strings, seamless soft loop. Natural delicate detail, no voices or singing."
+    }
+  },
+  "iron": {
+    "seconds": 24,
+    "caption": {
+      "description": "A game sound designer's isolated foley sound library, dry and close, crisp satisfying transients, followed by silence after each separate example. Heavy mechanical brass ratchet, locking catch, small stumpy cannon blast, metallic ricochet, crunching chitin impact, brass coins clinking, unfurling insect wings with an airy hiss, happy resonant beetle chirrup, magical resonant chimes. No speech, no music."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 2.4,
+        "description": "short chunky burst of brass cogwheel ratcheting, click click click clunk"
+      },
+      {
+        "start": 2.6,
+        "end": 4.6,
+        "description": "single very solid metal latch clicking into place"
+      },
+      {
+        "start": 5,
+        "end": 7.6,
+        "description": "single punchy cannon shot, sharp whump with compact bass and fast decay"
+      },
+      {
+        "start": 8,
+        "end": 9.6,
+        "description": "cartoon bullet ricochet off steel, bending bright ping"
+      },
+      {
+        "start": 10,
+        "end": 12.2,
+        "description": "snappy crunchy impact and shatter of a brittle shell"
+      },
+      {
+        "start": 12.5,
+        "end": 14.4,
+        "description": "several gold coins falling into a purse with a bright little jingle"
+      },
+      {
+        "start": 14.8,
+        "end": 17.6,
+        "description": "broad gust of fluttering wings and a soft pressure release hiss"
+      },
+      {
+        "start": 18,
+        "end": 21,
+        "description": "loveable deep resonant trilling creature coo, happy insect"
+      },
+      {
+        "start": 21.3,
+        "end": 23.8,
+        "description": "three beautiful rising glass bell chimes"
+      }
+    ]
+  },
+  "siege": {
+    "seconds": 24,
+    "caption": {
+      "description": "A game sound effects library for a desert fantasy action game. Eight clean close perspective isolated dramatic effects, no music or voices. Each starts sharply, has a distinct clear texture and tails into silence before the next one. Deep punches, glassy whirs, earthy crunch, vivid stereo."
+    },
+    "sections": [
+      {
+        "start": 0.1,
+        "end": 2.7,
+        "description": "a single powerful short round bassy cannon blast, thoom, end tail"
+      },
+      {
+        "start": 3,
+        "end": 5.5,
+        "description": "magical high shimmering beam firing with a warm falling electric hum"
+      },
+      {
+        "start": 6,
+        "end": 8.6,
+        "description": "dull armored thud cracks and sand crunches under a heavy footstep"
+      },
+      {
+        "start": 9,
+        "end": 11.5,
+        "description": "resonant magical shockwave whoom widening and blowing outwards"
+      },
+      {
+        "start": 12,
+        "end": 14.5,
+        "description": "heavy iron chain whips and impacts with a clang"
+      },
+      {
+        "start": 15,
+        "end": 17.6,
+        "description": "glass vial shatters followed by a splash of goo bubbling"
+      },
+      {
+        "start": 18,
+        "end": 20.6,
+        "description": "short distant warning blast on a low brassy war horn"
+      },
+      {
+        "start": 21,
+        "end": 23.8,
+        "description": "deep menacing primal roar of a massive dune beast"
+      }
+    ]
+  },
+  "nima": {
+    "seconds": 48,
+    "caption": {
+      "description": "English game voiceover. Individual lines for a scout looking out from a moving city. Clear and present, full of life, speak as if to a trusted friend at your side. Use confident quick battle calls, wonder at the great beetle, and a quiet, sincere turn at the discovery. Clean dry studio delivery. Leave distinct quiet space between lines."
+    },
+    "transcript": [
+      {
+        "start": 0.35,
+        "end": 4.7,
+        "text": "[proudly] That's Pip. Six legs, two wings, and the last city in the world."
+      },
+      {
+        "start": 5.7,
+        "end": 8.45,
+        "text": "[urgent] Swarm ahead! Turn the guns!"
+      },
+      {
+        "start": 9.6,
+        "end": 11.95,
+        "text": "[delighted] Oh, did you see that bounce?"
+      },
+      {
+        "start": 13,
+        "end": 15.35,
+        "text": "[warning] Too hot! Open the wings!"
+      },
+      {
+        "start": 16.4,
+        "end": 19.1,
+        "text": "[calling] A signal flare! Cast a line!"
+      },
+      {
+        "start": 20.3,
+        "end": 22.5,
+        "text": "[with relief] Got you. Welcome aboard."
+      },
+      {
+        "start": 23.5,
+        "end": 26.7,
+        "text": "[astonished] There's a whole forest growing on his back."
+      },
+      {
+        "start": 27.8,
+        "end": 31.55,
+        "text": "[concerned] Look at their tracks. They're moving the same way we are."
+      },
+      {
+        "start": 32.65,
+        "end": 36.9,
+        "text": "[hushed] Those are cradles. They're running from the salt fire, too."
+      },
+      {
+        "start": 38.1,
+        "end": 41.1,
+        "text": "[calling out] Lower the bridges! Everyone crosses!"
+      },
+      {
+        "start": 42.3,
+        "end": 46.9,
+        "text": "[quiet joy] Hear that, Pip? That's rain. You can put us down now."
+      }
+    ]
+  },
+  "oren": {
+    "seconds": 37,
+    "caption": {
+      "description": "English voiceover for a game. Isolated calls from a chief engineer to his crew in battle, firm, warm and wry. Project the words with confidence and let the emotion come through. Clear, close, dry recording, generous pauses between individual cues."
+    },
+    "transcript": [
+      {
+        "start": 0.3,
+        "end": 3.5,
+        "text": "[proud amusement] Still walking. That's my boy."
+      },
+      {
+        "start": 4.55,
+        "end": 7.5,
+        "text": "[excited] Enough brass for a new gun!"
+      },
+      {
+        "start": 8.6,
+        "end": 11.05,
+        "text": "[satisfied] Bolted down and ready."
+      },
+      {
+        "start": 12.2,
+        "end": 14.7,
+        "text": "[confident] I'll take the wheel."
+      },
+      {
+        "start": 15.9,
+        "end": 18.65,
+        "text": "[shouting] Strike the joints! Break its grip!"
+      },
+      {
+        "start": 19.8,
+        "end": 23.4,
+        "text": "[gently] Easy, Pip. We'll patch you up."
+      },
+      {
+        "start": 24.6,
+        "end": 28.7,
+        "text": "[marvelling] A whole town, right where he shed his shell."
+      },
+      {
+        "start": 29.8,
+        "end": 32.15,
+        "text": "[calling urgently] Brace for impact!"
+      },
+      {
+        "start": 33.2,
+        "end": 36.45,
+        "text": "[happily incredulous] We saved them a place at the table."
+      }
+    ]
+  },
+  "trailer-1": {
+    "seconds": 19.7,
+    "caption": {
+      "description": "English dry studio game trailer voiceover in character as a scout showing a newcomer around her city. Start with quiet intimate wonder and pride. A wry smile on breakfast. Pivot to delighted urgency at the swarm. Conversational, vivid and direct, always close to the mic and very clear."
+    },
+    "transcript": [
+      {
+        "start": 0.25,
+        "end": 3.9,
+        "text": "[with a smile] My home has six legs. His name is Pip."
+      },
+      {
+        "start": 4.5,
+        "end": 9.3,
+        "text": "[conspiratorially] He carries the last city in the world, and he eats a whole orchard for breakfast."
+      },
+      {
+        "start": 10.2,
+        "end": 13.7,
+        "text": "[excitedly] See that swarm? Spin the ring. Line up a shot."
+      },
+      {
+        "start": 14.8,
+        "end": 18.6,
+        "text": "[delighted] Now watch it bounce, all the way down the line!"
+      }
+    ]
+  },
+  "trailer-2": {
+    "seconds": 17.5,
+    "caption": {
+      "description": "English dry studio game trailer voiceover in character as a scout showing a newcomer around her city. Same close perspective and vibrant conversational delivery. Bright with excitement and gathering momentum as she shows off each invention, building toward a dangerous challenge."
+    },
+    "transcript": [
+      {
+        "start": 0.15,
+        "end": 4.25,
+        "text": "[brightly] Take that brass to the forge. We've got ninety ways to build on a beetle."
+      },
+      {
+        "start": 4.85,
+        "end": 9.65,
+        "text": "[enthusiastic] Turn sunlight into a lance. Drag an anchor mine through the horde."
+      },
+      {
+        "start": 10.3,
+        "end": 13.1,
+        "text": "[warmly] Or grow a garden that mends his shell."
+      },
+      {
+        "start": 13.9,
+        "end": 16.7,
+        "text": "[a low warning] You'll need it when the giants come."
+      }
+    ]
+  },
+  "trailer-pickup": {
+    "seconds": 17.5,
+    "caption": {
+      "description": "English dry studio game trailer voiceover in character as a scout showing a newcomer around her city. Same close perspective and vibrant conversational delivery. Bright with excitement and gathering momentum as she shows off each invention, building toward a dangerous challenge."
+    },
+    "transcript": [
+      {
+        "start": 0.15,
+        "end": 4.25,
+        "text": "[brightly] Take that brass to the forge. We've got ninety ways to build on a beetle."
+      },
+      {
+        "start": 4.85,
+        "end": 9.65,
+        "text": "[enthusiastic] Turn sunlight into a lance. Drag an anchor mine through the horde."
+      },
+      {
+        "start": 10.3,
+        "end": 13.1,
+        "text": "[warmly] Or grow a garden that mends his shell."
+      },
+      {
+        "start": 13.9,
+        "end": 16.7,
+        "text": "[with quiet gravity, distinct words] You’ll need all three when the giants come."
+      }
+    ]
+  },
+  "trailer-3": {
+    "seconds": 16.2,
+    "caption": {
+      "description": "Close dry studio English trailer voiceover. The scout has just registered something terrifying on the horizon. Drop into quiet reflection. Rally to one confident, kindly invitation to her listener. Say the game's two-word title slowly and proudly with a clear pause before and after it."
+    },
+    "transcript": [
+      {
+        "start": 0.45,
+        "end": 4.45,
+        "text": "[hushed] But look past them. See that glow on the horizon?"
+      },
+      {
+        "start": 5.25,
+        "end": 8.05,
+        "text": "[solemn] The salt fire is catching up."
+      },
+      {
+        "start": 9.05,
+        "end": 12.1,
+        "text": "[resolute] Come on, Captain. Let's get everyone home."
+      },
+      {
+        "start": 13.4,
+        "end": 15.6,
+        "text": "[proudly] Carapace Keep."
+      }
+    ]
+  }
+}

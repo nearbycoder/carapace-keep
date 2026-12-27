@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carapace Keep · Your fortress has six legs</title>
+<meta name="theme-color" content="#101c32">
+<meta name="description" content="Defend a walking city on the back of Pip, an atlas beetle. Spin the cannons, grow a fortress and outrun the salt fire in a free browser tower defense game.">
+<meta property="og:title" content="Carapace Keep">
+<meta property="og:description" content="Your fortress has six legs. Lead the last walking city through 24 crossings with 90 upgrades and a very hungry atlas beetle.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nearbycoder.github.io/carapace-keep/">
+<meta property="og:image" content="https://nearbycoder.github.io/carapace-keep/assets/art/cover.webp">
+<meta property="og:image:alt" content="A tiny captain waves to Pip, an enormous blue beetle with a city on his back.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://nearbycoder.github.io/carapace-keep/">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preload" as="image" href="assets/art/hero.webp">
+<link rel="preload" as="image" href="assets/art/logotype.webp">
+<link rel="preload" as="font" href="assets/fonts/alegreya-latin-wght-italic.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="assets/fonts/barlow-semi-condensed-latin-700-normal.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/type.css">
+<link rel="stylesheet" href="site/home.css">
+<script type="module" src="assets/home.js"></script>
+</head>
+<body>
+<a href="#play" class="skip">Skip to the game</a>
+<header class="mast">
+  <div class="mast-in">
+    <a class="signature" href="#credits" aria-label="Game by nearbycoder, see credits"><img src="assets/mark.svg" alt="" width="42" height="42">nearbycoder</a>
+    <nav id="menu" aria-label="Main">
+      <a href="#gallery">Gallery</a>
+      <a href="#forge">Upgrades</a>
+      <a href="#crew">Crew</a>
+      <a href="#guide">Field guide</a>
+    </nav>
+    <div class="mast-tools">
+      <button id="tunes" aria-label="Play music" aria-pressed="false" title="Play the original score">
+        <span class="notes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>Music <b>off</b></span>
+      </button>
+      <button id="toggle" aria-expanded="false" aria-controls="menu"><span></span>Menu</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero" id="home" aria-label="Carapace Keep">
+    <div class="illustration">
+      <img src="assets/art/hero.webp" alt="Pip, a cobalt beetle the size of a mountain, strides across the dunes with a golden city on his back." fetchpriority="high">
+      <div class="dust" aria-hidden="true"></div>
+    </div>
+    <div class="hero-inner">
+      <div class="legend">
+        <h1><img src="assets/art/logotype.webp" width="1536" height="1024" alt="Carapace Keep" fetchpriority="high"></h1>
+        <p class="tag">Your fortress has six legs.</p>
+        <div class="commands">
+          <a href="play/" class="action primary" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 3.5 21 12 5.5 20.5Z"/></svg><span>Play now</span></a>
+          <a href="media/trailer.mp4" class="action secondary watch" aria-haspopup="dialog"><svg class="film" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.2 7.3 17 12 9.2 16.7Z"/></svg>Watch trailer</a>
+        </div>
+        <p class="meta"><span>Free browser game</span><i></i><span>Single player</span></p>
+      </div>
+    </div>
+    <div class="offering">
+      <span class="balloon" role="status" aria-live="polite" hidden></span>
+      <button id="fruit" aria-label="Offer Pip a pomegranate" title="Offer Pip a pomegranate"><i aria-hidden="true"></i></button>
+    </div>
+    <a class="down" href="#gallery" aria-label="Discover the walking city">
+      <svg viewBox="0 0 64 33" aria-hidden="true"><path d="M3 6 32 27 61 6 32 19Z"/><path d="m32 2 5 6-5 6-5-6Z"/></svg>
+    </a>
+    <div class="edge" aria-hidden="true"></div>
+  </section>
+
+  <section id="gallery" class="night spread">
+    <div class="width">
+      <header class="chapter">
+        <div class="folio">The walking city</div>
+        <h2>Hold the ring</h2>
+        <p>Seven hundred and three doors. Six legs. One captain. Turn the guns toward the swarm, send a shot skipping through the pack and pull survivors aboard between volleys.</p>
+      </header>
+      <div class="gallery-wrap">
+        <div class="gallery-view">
+          <button id="enlarge" aria-label="Open full-size screenshot" aria-haspopup="dialog" class="framed">
+            <img src="media/screens/regent.webp" alt="Two mirror beams cut across the water as the Glass Regent attacks Pip’s right flank." width="1920" height="1080" loading="lazy">
+            <span class="expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span>
+          </button>
+          <div class="gallery-copy">
+            <div class="scene-text" aria-live="polite">
+              <small class="scene-kicker">Crossing 12</small>
+              <h3>The Glass Regent</h3>
+              <p>Turn a pair of mirror beams through the Regent’s guard. A good sweep can catch the next swarm on the other side.</p>
+            </div>
+            <div class="slide-controls">
+              <button class="circle prev" aria-label="Previous screenshot"></button><span class="index">01 / 12</span><button class="circle next" aria-label="Next screenshot"></button>
+            </div>
+          </div>
+        </div>
+        <div class="thumbnails" role="group" aria-label="Select a screenshot"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="forge" class="vellum spread">
+    <div class="width workshop">
+      <div class="explain">
+        <div class="folio">Inside the forge</div>
+        <h2>90 ways to build on a beetle</h2>
+        <p>Fit a second cannon with your first 24 brass. Let Oren take the wheel, then spend your time devising stranger weapons.</p>
+        <p>Grow nine branches, each with ten grafts and 30 ranks of training. After the first molt, choose a body for Pip. Try a different one or reclaim every piece of brass at a well.</p>
+        <a href="play/" class="text-link">Open the city gates <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="blueprint">
+        <div class="rivets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="folio">Oren’s field notes</div>
+        <div class="blueprint-tabs" role="group" aria-label="Choose a build to preview">
+          <button data-build="0" aria-pressed="true">Bastion</button>
+          <button data-build="1" aria-pressed="false">Spin engine</button>
+          <button data-build="2" aria-pressed="false">Swarm</button>
+        </div>
+        <div id="blueprint-content" aria-live="polite">
+          <h3>Heavy Bastion</h3><p>Build around a plated shell that strikes back.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="crew" class="crew spread">
+    <div class="width">
+      <header class="chapter">
+        <div class="folio">Voices from the shell</div>
+        <h2>Meet the crew</h2>
+        <p>The road to the coast runs through 24 crossings. Nima spots trouble from the high dome. Oren keeps the gears turning. Pip has his own ideas about when to stop.</p>
+      </header>
+      <div class="faces">
+        <button class="crew-call" data-person="pip" aria-pressed="false"><span class="cameo"><span></span></span><span>Nima<small>The scout</small></span></button>
+        <button class="crew-call" data-person="growl" aria-pressed="false"><span class="cameo"><span></span></span><span>Pip<small>The atlas beetle</small></span></button>
+        <button class="crew-call" data-person="walking" aria-pressed="false"><span class="cameo"><span></span></span><span>Oren<small>The engineer</small></span></button>
+      </div>
+      <p id="crew-line" aria-live="polite">Choose a portrait to hear a voice from the caravan.</p>
+    </div>
+  </section>
+
+  <section id="guide" class="vellum spread">
+    <div class="width tips">
+      <div>
+        <div class="folio">Captain’s field guide</div>
+        <h2>Take the helm</h2>
+        <p>Guns fire automatically when a target enters their arc. The gold sight marks the lead gun. Turn into the red chevrons to brace for a gust, or open the wings to shed heat and block it.</p>
+        <a class="text-link watch" aria-haspopup="dialog" href="media/trailer.mp4">Watch the gameplay trailer <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="guide-list">
+        <details open>
+          <summary>Mouse &amp; touch</summary>
+          <p>Tap an enemy to aim or hold either turn arrow. Use Vent to cool the guns, Pulse to clear a crowd and Rescue for a green SOS. Tap Forge to pause and build.</p>
+        </details>
+        <details>
+          <summary>Keyboard</summary>
+          <p>Steer with A and D or the left and right arrows. Use V to vent, Space to pulse and R to rescue. F opens the forge, H toggles automatic aim once fitted, G opens the route log and M mutes sound. Pause with P or Escape.</p>
+          <p>Use Tab or arrows to move through menus, Enter to choose and Escape to go back.</p>
+        </details>
+        <details>
+          <summary>Standard gamepad</summary>
+          <p>A starts the crossing. Aim with the left stick or turn with the bumpers. A sends a pulse, X vents, Y rescues, B opens the forge and Start pauses. Press the right stick to toggle automatic aim once fitted.</p>
+          <p>Use the D-pad to move between menu items, the bumpers to cycle through them, A to choose and B to return.</p>
+        </details>
+        <details>
+          <summary>Saves &amp; assistance</summary>
+          <p>Play in a modern browser with WebGL 2 and WebAssembly. Your journey stays in this browser. Pause and choose Saves to export, import or archive it. Foragers collect brass for up to four hours away. No waves pass while the tab is hidden.</p>
+          <p>Change the speed or difficulty at any time. Settings include aim assist, captions, reduced motion, fewer flashes, high contrast, lighter graphics and separate controls for speech, music and effects.</p>
+        </details>
+        <details>
+          <summary>Beyond the last well</summary>
+          <p>Each molt leaves a defended town on the trail. Finish the story to lead new caravans along seeded routes. Earn pennants for your towers or follow a moving star across the night sky to win new lacquer for Pip.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+  <section class="farewell night">
+    <div class="width">
+      <div class="folio">The sun is up</div>
+      <h2>Pip is waiting.</h2>
+      <a href="play/" class="action primary">Play Carapace Keep</a>
+    </div>
+  </section>
+</main>
+
+<footer id="credits">
+  <div class="width">
+    <div>
+      <h2>Carapace Keep</h2>
+      <p>An original game by <strong>nearbycoder</strong> with Codex.<br>Built with Blood, WebAssembly and Three.js. Illustrations by OpenAI ImageGen. Original score, voices and effects by Sound.</p>
+    </div>
+    <div class="links">
+      <a href="https://github.com/nearbycoder/carapace-keep">Source on GitHub</a>
+      <a href="https://buymeacoffee.com/nearbycoder">Buy me a coffee</a>
+      <a href="https://github.com/nearbycoder/carapace-keep/blob/main/CREDITS.md">Credits &amp; licenses</a>
+      <a href="media/transcript.txt">Trailer transcript</a>
+      <a href="media/trailer-720.mp4">Download 720p</a>
+      <a href="#home">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<dialog id="cinema" aria-labelledby="movie-heading">
+  <header><h2 id="movie-heading">Gameplay trailer</h2><button class="close circle" aria-label="Close trailer" autofocus></button></header>
+  <video id="movie" preload="none" playsinline controls poster="media/poster.webp" aria-label="Carapace Keep gameplay trailer narrated by Nima">
+    <track kind="captions" src="media/trailer.vtt" srclang="en" label="English">
+    <p><a href="media/trailer.mp4">Watch the trailer</a> or <a href="media/transcript.txt">read the transcript</a>.</p>
+  </video>
+  <p id="playback" role="status" hidden></p>
+  <footer><div role="group" aria-label="Video resolution"><button data-quality="720">720p</button><button data-quality="1080">1080p</button></div>
+    <button id="cc" aria-pressed="false" aria-label="English captions">CC</button>
+    <a href="media/transcript.txt" target="_blank" rel="noopener">Transcript</a></footer>
+</dialog>
+<dialog id="viewer" aria-label="Screenshot viewer">
+  <button class="close circle" aria-label="Close screenshot" autofocus></button>
+  <img alt="">
+  <div class="slide-controls">
+    <button class="circle prev" aria-label="Previous screenshot"></button><p aria-live="polite"></p><button class="circle next" aria-label="Next screenshot"></button>
+  </div>
+</dialog>
+</body>
+</html>

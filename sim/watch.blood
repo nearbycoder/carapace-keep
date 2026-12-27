@@ -1,0 +1,110 @@
+namespace sim
+
+// Optional post-campaign piloting trials. Only the next road is pledged.
+// A missed star never strands the caravan or closes a route.
+priv fn watch_rank(w: World) -> i32 {
+    flag(w.watches[0] > 0) + flag(w.watches[1] > 0) + flag(w.watches[2] > 0)
+}
+
+priv fn prepare_watch(mut w: World, action: i32, level: i32) -> i32 {
+    if w.phase != 1 || w.leg < 24 || level < 0 || level > 3 { return 0 }
+    let rank = watch_rank(w)
+    if action == 7 && level <= rank + 1 && w.leg < 9999 {
+        w.vigil = level
+        return 1
+    }
+    if action == 8 && level <= rank {
+        w.lacquer = level
+        return 1
+    }
+    0
+}
+
+priv fn night_risk(level: i32) -> i32 {
+    match level { 1 => 20, 2 => 45, 3 => 80, _ => 0 }
+}
+
+priv fn star_goal(level: i32) -> i32 {
+    match level { 1 => 36, 2 => 54, 3 => 72, _ => 0 }
+}
+
+priv fn star_speed(level: i32) -> i32 {
+    match level { 1 => 24, 2 => 42, 3 => 66, _ => 0 }
+}
+
+priv fn star_reward(level: i32) -> i32 { level * 40 }
+
+priv fn star_arc(w: World) -> i32 {
+    30 - 5 * w.watch + 10 * flag(w.mode == 1)
+}
+
+priv fn star_dir(w: World) -> i32 {
+    if (w.wave + w.route_seed) % 2 == 0 { 1 } else { -1 }
+}
+
+priv fn star_locked(w: World) -> i32 {
+    flag(w.chase > 0 && w.manual > 0 && arc(w.bearing, w.beacon) <= star_arc(w))
+}
+
+priv fn star_tick(mut w: World) {
+    let age = w.tick - w.wave_time
+    if age == 51 {
+        w.chase = 240
+        w.lit = 0
+        w.beacon = wrap(w.bearing + star_dir(w) * 105)
+        emit(mut w, 30, w.beacon, 762, 0, 0, w.chase, w.watch)
+    }
+    if w.chase <= 0 { return }
+    let elapsed = 240 - w.chase
+    let rate = star_speed(w.watch)
+    let step = (elapsed + 1) * rate / 30 - elapsed * rate / 30
+    w.beacon = wrap(w.beacon + star_dir(w) * step)
+    w.lit += star_locked(w)
+    w.chase -= 1
+    if w.lit >= star_goal(w.watch) {
+        w.stars += 1
+        w.chase = 0
+        let prize = star_reward(w.watch)
+        gain(mut w, prize)
+        w.shield = min(90, w.shield + 20)
+        // The three outposts send mirror fire through the lens.
+        emit(mut w, 31, w.beacon, 762, 0, 0, prize, w.stars)
+        for i in 0..96 {
+            let e = w.units[i]
+            if e.kind != 0 {
+                w.units[i].shell = 0
+                harm(mut w, i, max(45, e.life / (if e.kind == 9 { 12 } else { 3 })), 12)
+            }
+        }
+    } else if w.chase == 0 {
+        lose_shell(mut w, 40 * w.watch, w.beacon)
+        emit(mut w, 32, w.beacon, 762, 0, 0, 40 * w.watch, w.stars)
+    }
+}
+
+priv fn honor_watch(mut w: World) {
+    if w.watch <= 0 || w.stars != 3 { return }
+    let i = (w.watch - 1).to_u64()
+    w.watches[i] += 1
+    if w.watches[i] == 1 { w.lacquer = w.watch }
+}
+
+priv fn valid_watch(w: World) -> bool {
+    let wins: i32 = 0
+    for i in 0..3 {
+        if w.watches[i] < 0 || w.watches[i] > 9999 { return false }
+        if i > 0 && w.watches[i] > 0 && w.watches[i - 1] == 0 { return false }
+        wins += w.watches[i]
+    }
+    let rank = watch_rank(w)
+    if wins > max(0, cleared(w) - 24) || w.lacquer < 0 || w.lacquer > rank { return false }
+    if w.watch < 0 || w.watch > min(3, rank + 1) || w.vigil < 0 || w.vigil > min(3, rank + 1) { return false }
+    if w.vigil > 0 && (w.phase != 1 || w.leg < 24 || w.leg >= 9999) { return false }
+    if w.watch > 0 && w.leg <= 24 { return false }
+    if w.beacon < 0 || w.beacon >= 360 || w.chase < 0 || w.chase > 240 { return false }
+    if w.stars < 0 || w.stars > w.wave || w.lit < 0 || w.lit > star_goal(w.watch) { return false }
+    if w.watch == 0 && (w.stars != 0 || w.chase != 0 || w.beacon != 0) { return false }
+    if w.chase > 0 && (w.phase == 1 || w.lit >= star_goal(w.watch) || w.stars >= w.wave) { return false }
+    if w.stars == 3 && w.phase == 1 && w.watch > rank { return false }
+    true
+}

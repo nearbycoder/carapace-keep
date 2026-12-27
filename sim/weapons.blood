@@ -1,0 +1,270 @@
+namespace sim
+
+priv fn pick(w: World, a: i32, cone: i32, auto: bool, avoid: i32) -> i32 {
+    let best: i32 = -1
+    let low: i32 = 100000
+    for i in 0..96 {
+        let e = w.units[i]
+        if e.kind == 0 || e.r > (if auto { 1025 } else { 895 }) || e.serial == avoid { continue }
+        if e.kind == 5 && e.r > 545 && e.stun == 0 { continue }
+        let diff = arc(a, e.a)
+        if diff > cone { continue }
+        let score = e.r + diff * (if auto { 1 } else { 2 })
+        if e.kind == 9 && w.guard > 0 { score += 620 }
+        if e.kind == 10 { score -= 35 }
+        if e.kind == 12 { score -= 125 }
+        if auto && w.tech[ADAPT] == 1 && (e.kind == 4 || e.kind == 10 || e.kind == 8) { score -= 350 }
+        if score < low {
+            low = score
+            best = i.to_i32()
+        }
+    }
+    best
+}
+
+priv fn cannon(mut w: World, slot: u64, target: u64, damage: i32) {
+    let nth = w.guns[slot].streak
+    let fanfare = nth % 6 == 0 && w.tech[FINALE] == 1
+    let burning = fanfare || (w.tech[FIRE] == 1 && nth % 3 == 0)
+    let jumps = 1 + w.tech[SKIP] + 2 * flag(fanfare)
+    let a = wrap(w.bearing + offset(slot))
+    let r: i32 = 225
+    let idx = target
+    let power_left = damage
+    let n: i32 = 0
+    let struck: [i32; 5] = [0, 0, 0, 0, 0]
+    while n <= jumps {
+        let e = w.units[idx]
+        if e.kind == 0 { break }
+        struck[n.to_u64()] = e.serial
+        emit(mut w, 1, a, r, e.a, e.r, n, slot.to_i32() + flag(burning) * 8)
+        hit(mut w, idx, power_left, 1, burning, false)
+        if n != 0 { w.rebounds += 1 }
+        a = e.a
+        r = e.r
+        n += 1
+        if n > jumps { break }
+        let dist = 420 + 230 * w.tech[LONG]
+        let next: i32 = -1
+        for j in 0..96 {
+            let u = w.units[j]
+            if u.kind == 0 || u.r > 1080 { continue }
+            let d = gap(a, r, u.a, u.r)
+            if d > dist { continue }
+            let seen = false
+            for k in 0..n.to_u64() {
+                if struck[k] == u.serial { seen = true }
+            }
+            if !seen {
+                next = j.to_i32()
+                dist = d
+            }
+        }
+        if next < 0 { break }
+        idx = next.to_u64()
+        if w.tech[RETAIN] == 0 { power_left = max(1, power_left * 7 / 10) }
+    }
+    if w.tech[SPLINTER] == 1 && n > 1 {
+        area(mut w, a, r, 205, max(1, power_left / 2), 11)
+        emit(mut w, 22, a, r, 0, 0, 205, 1)
+    }
+}
+
+priv fn beam(mut w: World, a: i32, dmg: i32) {
+    let width = 8 + w.tech[WIDE] * 8
+    let hits: i32 = 0
+    emit(mut w, 3, a, 217, a, 1170, dmg, width)
+    for i in 0..96 {
+        let e = w.units[i]
+        if e.kind != 0 && e.r <= 1170 && arc(e.a, a) <= width {
+            hits += 1
+            if e.wet > 0 && w.tech[GLEAM] == 1 { w.heat = max(0, w.heat - 5) }
+            hit(mut w, i, dmg, 3, w.tech[SCALD] > 0, false)
+        }
+    }
+    if w.tech[POLISH] == 1 && hits >= 3 { w.shield = min(90, w.shield + 5) }
+}
+
+priv fn sting(mut w: World, a: i32, i: u64, damage: i32) {
+    let e = w.units[i]
+    if e.kind == 0 { return }
+    w.drones += 1
+    emit(mut w, 4, a, 217, e.a, e.r, damage, 0)
+    if w.tech[STING] == 1 { w.units[i].mark = 90 }
+    hit(mut w, i, damage, 4, false, w.tech[POLLEN] == 1)
+}
+
+priv fn fire_gun(mut w: World, k: u64, i: u64) {
+    let g = w.guns[k]
+    let x = w.units[i]
+    let a = wrap(w.bearing + offset(k))
+    let manual = w.manual > 0 || (w.pilot == 1 && w.tech[REDLINE] == 1)
+    let focus = if manual && arc(a, x.a) <= 18 { 25 } else { 0 }
+    let mul = 100 + focus + flag(w.surge > 0) * 30 + 15 * flag(w.boon == 4)
+    w.guns[k].streak = (g.streak + 1) % 600
+    w.guns[k].shot = 7
+    w.guns[k].dir = x.a
+    w.guns[k].target = x.serial
+    w.shots += 1
+    let heat: i32 = 14
+    if g.kind == 1 {
+        let damage = stat(w, 8) * mul / 100
+        w.guns[k].delay = stat(w, 13)
+        cannon(mut w, k, i, damage)
+        if w.tech[GRAPE] == 1 && (g.streak + 1) % 4 == 0 {
+            let t = pick(w, a, half_arc(w) + 10, false, 0)
+            if t >= 0 { cannon(mut w, k, t.to_u64(), damage) }
+        }
+    } else if g.kind == 2 {
+        w.guns[k].delay = 47
+        heat = 16
+        let radius = 245 + w.tech[SYRUP] * 125
+        let damage = stat(w, 17) * mul / 100
+        emit(mut w, 2, a, 225, x.a, x.r, damage, radius)
+        for j in 0..96 {
+            let y = w.units[j]
+            if y.kind != 0 && gap(x.a, x.r, y.a, y.r) <= radius {
+                if w.tech[GLUE] > 0 { w.units[j].stun = 15 }
+                hit(mut w, j, damage, 2, false, true)
+            }
+        }
+    } else if g.kind == 3 {
+        w.guns[k].delay = 39
+        heat = 20
+        let damage = stat(w, 16) * mul / 100
+        beam(mut w, x.a, damage)
+        if w.tech[BACK] > 0 { beam(mut w, wrap(x.a + 180), damage) }
+        if w.tech[ZENITH] > 0 {
+            beam(mut w, wrap(x.a + 90), damage)
+            beam(mut w, wrap(x.a - 90), damage)
+        }
+    } else {
+        w.guns[k].delay = if w.aspect == 3 { 25 } else { 35 }
+        heat = 11
+        let damage = stat(w, 18) * mul / 100
+        sting(mut w, a, i, damage)
+        if w.tech[BROOD] > 0 {
+            let t = pick(w, a, 180, false, x.serial)
+            if t >= 0 { sting(mut w, a, t.to_u64(), damage) } else { sting(mut w, a, i, damage) }
+        }
+    }
+    if w.wings <= 0 { w.heat = min(heat_max(w), w.heat + heat - min(4, w.molts)) }
+}
+
+priv fn gun_tick(mut w: World) {
+    let n = sockets(w).to_u64()
+    for k in 0..n {
+        let g = w.guns[k]
+        w.guns[k].shot = less(g.shot)
+        w.guns[k].delay = max(0, g.delay - 1 - flag(w.wings > 0) * w.tech[WIND])
+        let a = wrap(w.bearing + offset(k))
+        if w.guns[k].shot == 0 { w.guns[k].dir = a }
+        if w.jam != 0 || w.guns[k].delay > 0 { continue }
+        let cone = if g.kind == 4 { 180 } else { half_arc(w) }
+        let t = pick(w, a, cone, false, 0)
+        if t < 0 { continue }
+        fire_gun(mut w, k, t.to_u64())
+        if w.heat >= heat_max(w) {
+            if w.tech[VALVE] == 1 && w.vent == 0 {
+                vent(mut w)
+            } else {
+                w.jam = 85
+                emit(mut w, 17, 0, 0, 0, 0, 0, 0)
+            }
+        }
+    }
+}
+
+priv fn steering(mut w: World, dir: i32) {
+    let speed = turn_rate(w)
+    if dir != 0 {
+        w.manual = 60
+        w.aim = wrap(w.bearing + dir * speed)
+    } else if w.pilot == 1 && w.manual <= 0 && w.tick % 11 == 0 {
+        let t = pick(w, w.bearing, 180, true, 0)
+        if t >= 0 { w.aim = w.units[t.to_u64()].a }
+    }
+    let rate = if w.pilot == 1 && w.manual <= 0 && w.tech[REDLINE] == 0 { max(1, speed / 3) } else { speed }
+    let move_by = max(-rate, min(rate, turn(w.bearing, w.aim)))
+    w.spin = move_by
+    w.bearing = wrap(w.bearing + move_by)
+    w.swept += abs(move_by)
+    if w.swept >= 90 {
+        w.swept -= 90
+        advance(mut w, 3)
+        w.charge = (w.charge + 1) % 4
+        if w.tech[GYRO] == 1 { w.surge = 60 }
+        if w.tech[RESET] == 1 && w.charge % 2 == 0 {
+            for j in 0..8 { w.guns[j].delay = max(0, w.guns[j].delay - 8) }
+        }
+        if w.tech[WHIP] == 1 {
+            area(mut w, 0, 0, 510, 12, 7)
+            emit(mut w, 22, 0, 0, 0, 0, 510, 2)
+        }
+        if w.tech[SCAN] == 1 { beam(mut w, w.bearing, stat(w, 16)) }
+        if w.charge == 0 && w.tech[STORM] == 1 && w.storm_lock == 0 {
+            w.storm_lock = 165
+            shockwave(mut w)
+        }
+    }
+}
+
+priv fn anchors(mut w: World) {
+    if w.tech[CHAIN] == 0 { return }
+    w.mine = if w.tech[TETHER] == 1 { 375 + abs((w.tick * 5) % 760 - 380) } else { 510 }
+    if w.tick % 15 != 0 { return }
+    let damage = stat(w, 15)
+    for i in 0..96 {
+        let e = w.units[i]
+        if e.kind == 0 || ((e.kind == 4 || e.kind == 7 || e.kind == 8 || e.kind == 12) && w.tech[REEF] == 0) { continue }
+        let diff = arc(w.bearing, e.a)
+        if w.tech[PAIR] == 1 { diff = min(diff, 180 - diff) }
+        let touch = diff <= 24 && abs(w.mine - e.r) < 165
+        let wire = w.tech[WIRE] > 0 && diff <= 14 && e.r <= w.mine
+        if touch || wire {
+            if w.tech[BARB] == 1 { w.units[i].slow = 60 }
+            w.vent = max(0, w.vent - 3 * w.tech[REEL])
+            emit(mut w, 5, e.a, e.r, 0, 0, damage, 0)
+            hit(mut w, i, damage, 5, w.tech[CHARGE] == 1, false)
+        }
+    }
+}
+
+priv fn support(mut w: World) {
+    if w.tech[BUD] > 0 {
+        w.blooms += 1 + 2 * flag(w.wings > 0) * w.tech[CANOPY] + flag(w.aspect == 3)
+        if w.blooms >= 180 {
+            w.blooms -= 180
+            let h = 4 + 4 * flag(w.hp * 2 < shell_max(w)) * w.tech[NECTAR]
+            let excess = max(0, w.hp + h - shell_max(w))
+            w.shield = min(90, w.shield + w.tech[MOSS] * excess)
+            heal(mut w, h)
+        }
+    }
+    if w.tick % 60 == 0 || w.tick % 60 == 30 && w.tech[PARADE] == 1 {
+        if w.tech[ARROW] == 1 {
+            let a = if w.tick % 60 == 0 { 69 } else { 354 }
+            let t = pick(w, a, 180, false, 0)
+            if t >= 0 {
+                let x = w.units[t.to_u64()]
+                emit(mut w, 23, a, 381, x.a, x.r, 0, 0)
+                harm(mut w, t.to_u64(), 16 + 5 * w.molts, 10)
+            }
+        }
+    }
+    if w.aspect == 3 && w.tick % 55 == 0 {
+        let t = pick(w, w.bearing, 180, false, 0)
+        if t >= 0 { sting(mut w, w.bearing, t.to_u64(), stat(w, 18)) }
+    }
+    if w.tech[STOMP] == 1 && w.tick % 210 == 0 {
+        emit(mut w, 22, 0, 0, 0, 0, 535, 3)
+        for i in 0..96 {
+            let e = w.units[i]
+            if e.kind != 0 && e.kind != 7 && e.kind != 12 && e.r <= 535 {
+                w.units[i].stun = 28
+                harm(mut w, i, 35, 7)
+            }
+        }
+    }
+    if w.tech[SALARY] == 1 && w.tick % 450 == 0 { gain(mut w, 3) }
+}

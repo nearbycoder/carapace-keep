@@ -1,0 +1,166 @@
+namespace sim
+
+priv fn lose_shell(mut w: World, raw: i32, a: i32) {
+    if w.grace > 0 || w.hp <= 0 { return }
+    let severity: i32 = match w.mode { 1 => 55, 2 => 145, _ => 100 }
+    let resist = min(4, w.retries) * 8 + stat(w, 20) * 100 / max(1, raw)
+    let amount = max(1, raw * max(0, severity - resist) / 100)
+    let soak = min(w.shield, amount)
+    w.shield -= soak
+    w.hp = max(0, w.hp - (amount - soak))
+    w.hurt = 10
+    emit(mut w, 8, a, 280, 0, 0, amount, soak)
+    if w.tech[ECHO] == 1 { w.pulse = max(0, w.pulse - 30) }
+    if w.hp == 0 && w.tech[LAST] == 1 && w.revives == 0 {
+        w.revives = 1
+        w.grace = 150
+        heal(mut w, shell_max(w) / 2)
+        emit(mut w, 21, 0, 0, 0, 0, 0, 0)
+    }
+}
+
+priv fn end_unit(mut w: World, i: u64) {
+    let e = w.units[i]
+    w.units[i].kind = 0
+    w.units[i].hp = 0
+    w.kills += 1
+    w.run_kills += 1
+    w.combo = if w.chain > 0 { w.combo + 1 } else { 1 }
+    w.chain = 64
+    w.best = max(w.best, w.combo)
+    if w.contract == 4 { w.work = min(quota(4), max(w.work, w.combo)) }
+    let tough = flag(e.kind == 3 || e.kind == 4 || e.kind == 6 || e.kind == 10)
+    let reward = 1 + tough + flag(w.boon == 3 && w.kills % 2 == 0) + 20 * flag(e.kind == 9)
+    let extra = flag(w.leg <= 2 || w.kills % 2 == 0) + flag(w.kills % 4 == 0) * w.tech[MELT] * 2
+    gain(mut w, reward)
+    if extra > 0 { signal(mut w, 1, e.a, e.r, extra) }
+    emit(mut w, 7, e.a, e.r, 0, 0, reward, e.kind)
+    if w.tech[DRINK] == 1 && w.kills % 8 == 0 { heal(mut w, 5) }
+    if e.kind == 6 {
+        spawn(mut w, 11, wrap(e.a + 13), e.r + 80, 1)
+        spawn(mut w, 11, wrap(e.a - 13), e.r + 80, -1)
+    }
+    if e.kind == 9 {
+        w.boss_done = 1
+        w.guard = 0
+        for j in 0..96 {
+            if w.units[j].kind == 10 { w.units[j].kind = 0 }
+        }
+    }
+    if e.kind == 10 { w.guard = less(w.guard) }
+}
+
+// The innermost damage operation contains no area recursion. Area effects can
+// safely split a nest and kill the caster of an attack in the same step.
+priv fn harm(mut w: World, i: u64, raw: i32, source: i32) {
+    let e = w.units[i]
+    if e.kind == 0 || e.hp <= 0 { return }
+    let amount = raw
+    if e.mark > 0 { amount = amount * 135 / 100 }
+    let cuts = source == 3 && w.tech[CUT] == 1
+    let plated = e.shell > 0 && !cuts
+    if plated {
+        if source == 2 && w.tech[HAZE] == 1 || source == 1 && w.tech[BREACH] == 1 {
+            w.units[i].shell = 0
+        } else {
+            amount = max(1, amount / 2)
+            w.units[i].shell -= 1
+        }
+    }
+    if e.kind == 9 && w.guard > 0 && !cuts {
+        amount = max(1, amount / 7)
+    }
+    if (e.kind == 9 || e.kind == 10) && source == 1 && w.tech[BREACH] == 1 {
+        amount = amount * 14 / 10
+    }
+    w.units[i].hp -= amount
+    w.units[i].hit = 5
+    w.hits += 1
+    emit(mut w, 6, e.a, e.r, e.serial, 0, amount, source)
+    if w.units[i].hp <= 0 { end_unit(mut w, i) }
+}
+
+priv fn area(mut w: World, a: i32, r: i32, radius: i32, dmg: i32, source: i32) {
+    for j in 0..96 {
+        let u = w.units[j]
+        if u.kind != 0 && gap(a, r, u.a, u.r) <= radius { harm(mut w, j, dmg, source) }
+    }
+}
+
+priv fn hit(mut w: World, i: u64, amount: i32, source: i32, fire: bool, sap: bool) {
+    let e = w.units[i]
+    if e.kind == 0 { return }
+    if fire { w.units[i].burn = 91 }
+    if sap {
+        w.units[i].wet = 125
+        w.units[i].slow = 100
+    }
+    let pops = w.units[i].wet > 0 && w.units[i].burn > 0
+    let dmg = amount
+    if pops {
+        dmg += stat(w, 22)
+        w.units[i].wet = 0
+        w.units[i].burn = 0
+        w.units[i].stun = 18
+        emit(mut w, 12, e.a, e.r, 0, 0, dmg, 0)
+    }
+    if dmg > 0 { harm(mut w, i, dmg, source) }
+    if pops && w.tech[FUSE] == 1 {
+        area(mut w, e.a, e.r, 275, 16 + w.molts * 5, 7)
+    }
+}
+
+priv fn shockwave(mut w: World) {
+    let base = pulse_power(w)
+    emit(mut w, 11, 0, 0, 0, 0, base, w.tech[SUN])
+    for i in 0..96 {
+        let e = w.units[i]
+        if e.kind == 0 || e.r > 970 { continue }
+        let damage = base * (1 + flag(arc(e.a, 214) < 50) * w.tech[RAM])
+        if e.kind != 9 && e.kind != 10 {
+            w.units[i].r += 105
+            w.units[i].stun = 30
+        }
+        hit(mut w, i, damage, 6, w.tech[SUN] == 1, false)
+    }
+}
+
+priv fn vent(mut w: World) {
+    w.vent = vent_time(w)
+    w.wings = 91
+    w.jam = 0
+    w.heat = 0
+    if w.tech[SAP] == 1 { heal(mut w, 7) }
+    w.shield = min(90, w.shield + 7 * w.tech[PLUME])
+    emit(mut w, 16, 0, 0, 0, 0, 0, w.tech[QUAKE])
+    for i in 0..96 {
+        let u = w.units[i]
+        if u.kind == 0 { continue }
+        if w.tech[GUST] == 1 && u.r < 700 && u.kind != 9 && u.kind != 10 {
+            w.units[i].r += 210
+            w.units[i].stun = 28
+        }
+        let dmg: i32 = if w.tech[QUAKE] == 1 && abs(w.mine - u.r) <= 185 { 80 } else { 0 }
+        if dmg != 0 || w.tech[OIL] == 1 && u.r <= 850 {
+            hit(mut w, i, dmg, 5, false, w.tech[OIL] == 1 && u.r <= 850)
+        }
+    }
+}
+
+// While the impact ring winds down, steer into a heavy blow or open the
+// wings just before it lands. Auto-aim alone cannot earn this riposte.
+priv fn strike(mut w: World, i: u64, raw: i32, a: i32) {
+    let kind = w.units[i].kind
+    let heavy = kind == 4 || kind == 8 || kind == 9 || kind == 10 || kind == 12
+    let cover = w.manual > 30 && arc(w.bearing, a) <= 18 + 10 * flag(w.mode == 1)
+    if heavy && (cover || w.wings > 69) {
+        w.parries += 1
+        gain(mut w, 4)
+        let dmg = 24 + w.molts * 10
+        emit(mut w, 29, a, w.units[i].r, 0, 0, dmg, kind)
+        harm(mut w, i, dmg, 11)
+    } else {
+        emit(mut w, 19, a, w.units[i].r, a, 215, 0, kind)
+        lose_shell(mut w, raw * (100 + night_risk(w.watch)) / 100, a)
+    }
+}

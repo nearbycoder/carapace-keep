@@ -1,0 +1,338 @@
+namespace sim
+
+// 0 marching, 1 well, 2 recovery, 3 rain and credits. Leg 25 and beyond
+// form a seeded caravan. Retrying preserves the route, loot and grafts.
+priv fn fork(mut w: World) {
+    w.left = 1 + roll(mut w, 2)
+    w.right = 3 + roll(mut w, 2)
+    w.route_seed = 1 + roll(mut w, 1000000000)
+}
+
+priv fn pack_kind(w: World, dice: i32, member: i32) -> i32 {
+    if w.escort == 1 || w.leg == 23 {
+        if dice < 24 { return 12 }
+        if dice < 42 { return 8 }
+        if dice < 64 { return 7 }
+        return 1
+    }
+    if w.leg == 1 { return 1 }
+    if w.variant == 1 && member == 0 { return 3 }
+    if w.variant == 2 && member == 0 { return 6 }
+    if w.variant == 4 && member == 0 { return 4 }
+    if w.leg >= 17 && dice < 11 { return 8 }
+    if w.leg >= 13 && dice < 20 { return 7 }
+    if w.leg >= 10 && member == 0 && dice < 37 { return 6 }
+    if w.leg >= 7 && dice < 29 { return 5 }
+    if w.leg >= 5 && member == 0 && dice < 54 { return 4 }
+    if w.leg >= 3 && dice % 7 == 0 { return 3 }
+    if dice > 72 { return 2 }
+    1
+}
+
+priv fn pack(mut w: World) {
+    let angle = w.heading
+    if w.leg == 1 {
+        angle = match w.packs + (w.wave - 1) * 4 {
+            0 => 48, 1 => 65, 2 => 119, 3 => 150, 4 => 256, 5 => 20, 6 => 210, _ => 123,
+        }
+    } else {
+        let bias = if w.packs % 2 == 0 { 155 + roll(mut w, 46) } else { 45 + roll(mut w, 71) }
+        angle = wrap(w.heading + bias)
+    }
+    w.heading = angle
+    let count = 3 + min(4, w.leg / 5) + flag(w.wave >= 2) + flag(w.variant == 5)
+    if w.boss_type != 0 && w.wave == w.waves { count = max(2, count / 2) }
+    let close = w.wave == 1 && w.packs == 0
+    for j in 0..count.to_u64() {
+        let m = j.to_i32()
+        let dice = roll(mut w, 100)
+        let kind = pack_kind(w, dice, m)
+        let side: i32 = if m % 2 == 0 { 1 } else { -1 }
+        let d = if close { 740 } else { 1045 }
+        let r = d + (m % 3) * 58 + (m / 3) * 92 + roll(mut w, 50)
+        let split = w.leg >= 2 && m >= (count + 1) / 2 && (w.packs % 2 == 1 || w.leg > 7)
+        let divergence = if split { 94 + (w.heading % 86) } else { 0 }
+        let spread = 5 + min(5, w.leg / 3)
+        spawn(mut w, kind, angle + divergence + (2 * m - count + 1) * spread + flag(m == 0 && w.leg >= 7) * 215, r, side)
+    }
+    if w.leg > 4 && w.packs % 3 == 2 {
+        let secondary: i32 = if w.escort == 1 { 8 } else { 2 }
+        spawn(mut w, secondary, angle + 151, 1155, 1)
+        spawn(mut w, secondary, angle + 165, 1090, -1)
+    }
+    w.packs += 1
+    w.next_pack = w.tick + max(89, 160 - w.leg * 3)
+    emit(mut w, 24, angle, 1080, 0, 0, count, w.wave)
+}
+
+priv fn wave(mut w: World) {
+    w.wave += 1
+    w.wave_time = w.tick
+    w.packs = 0
+    if w.wave > 1 {
+        w.shield = min(90, w.shield + 24 * w.tech[DOME])
+    }
+    if w.tech[GUIDE] == 1 { gain(mut w, 12) }
+    let count: i32 = if w.leg == 1 { 4 } else { 5 + flag(w.leg > 10) }
+    if w.boss_type > 0 && w.wave == w.waves {
+        giant(mut w)
+        count = 4
+    }
+    w.until = count
+    emit(mut w, 25, 0, 0, 0, 0, w.wave, w.waves)
+    pack(mut w)
+}
+
+priv fn depart(mut w: World) {
+    w.phase = 0
+    w.chase = 0
+    w.lit = 0
+    w.stars = 0
+    w.beacon = 0
+    w.work = 0
+    w.tick = 0
+    w.rng = w.route_seed
+    w.wave = 0
+    w.waves = if w.leg < 3 { 2 } else { 3 }
+    w.income = 0
+    w.run_kills = 0
+    w.guard = 0
+    w.boss = 0
+    w.boss_done = 0
+    w.escort = flag(w.leg == 24)
+    w.boss_type = if w.leg % 6 == 0 && w.leg <= 18 { w.leg / 6 } else { 0 }
+    w.variant = 0
+    w.biome = min(3, (w.leg - 1) / 6)
+    if w.leg > 24 {
+        w.biome = roll(mut w, 4)
+        w.variant = 1 + roll(mut w, 5)
+        if w.leg % 5 == 0 { w.boss_type = 1 + roll(mut w, 3) }
+        if w.leg % 5 == 3 { w.escort = 1 }
+    }
+    w.track = (w.route_seed / 30 + w.boon) % 17
+    w.launched = 0
+    w.saved = 0
+    w.missed = 0
+    w.next_flare = if w.escort == 1 { 95 } else { 430 }
+    w.flare = if w.escort == 1 { 9 } else { 2 + flag(w.leg > 2) }
+    w.need = if w.escort == 1 { 6 } else { 0 }
+    w.heat = 0
+    w.jam = 0
+    w.vent = 0
+    w.wings = 0
+    w.pulse = 0
+    w.recall = 0
+    w.hurt = 0
+    w.grace = 0
+    w.revives = 0
+    w.shield = ward_start(w)
+    w.mine = 510
+    w.chain = 0
+    w.combo = 0
+    w.surge = 0
+    w.charge = 0
+    w.warning = 0
+    w.squall = 310 + w.route_seed % 180
+    w.storm_lock = 0
+    w.line = 0
+    w.spin = 0
+    w.swept = 0
+    w.manual = 0
+    w.bearing = 48
+    w.aim = 48
+    w.heading = 70
+    for i in 0..8 {
+        w.guns[i].delay = if w.leg == 1 { 12 } else { 2 }
+        w.guns[i].shot = 0
+        w.guns[i].dir = wrap(w.bearing + offset(i))
+    }
+    for i in 0..96 { w.units[i].kind = 0 }
+    for i in 0..36 { w.signals[i].kind = 0 }
+    wave(mut w)
+}
+
+priv fn well(mut w: World) {
+    for i in 8..36 {
+        if w.signals[i].kind > 0 { collect(mut w, i) }
+    }
+    let bounty = (17 + min(100, w.leg * 4)) * (100 + w.tech[T_YIELD] * 5 + 50 * flag(w.boon == 4)) / 100
+    gain(mut w, bounty + w.tech[BANK] * (12 + 7 * w.molts))
+    settle(mut w)
+    honor_watch(mut w)
+    w.phase = if w.leg == 24 { 3 } else { 1 }
+    w.retries = 0
+    if w.leg % 6 == 0 && w.leg <= 18 {
+        w.molts += 1
+        if w.molts <= 2 { new_slot(mut w, 1) }
+        if w.aspect == 0 { w.aspect = 1 }
+        w.history[(w.molts - 1).to_u64()] = w.aspect
+        w.hp = shell_max(w)
+    } else {
+        heal(mut w, shell_max(w) * 42 / 100)
+    }
+    w.wings = 0
+    w.heat = 0
+    w.jam = 0
+    fork(mut w)
+    emit(mut w, 26, 0, 0, 0, 0, bounty, w.leg)
+}
+
+priv fn count_units(w: World) -> i32 {
+    let n: i32 = 0
+    for i in 0..96 {
+        if w.units[i].kind != 0 { n += 1 }
+    }
+    n
+}
+
+priv fn waves_tick(mut w: World) {
+    if w.hp <= 0 || w.missed > w.flare - w.need {
+        w.phase = 2
+        return
+    }
+    let active = count_units(w)
+    if w.packs < w.until {
+        if w.tick >= w.next_pack { pack(mut w) }
+    } else if w.wave < w.waves {
+        if w.tick >= w.next_pack + 120 || active == 0 && w.tick >= w.next_pack - 36 { wave(mut w) }
+    } else if active == 0 && w.escort == 0 && waiting(w) < 0 {
+        well(mut w)
+    } else if active == 0 && w.escort == 1 && w.launched >= w.flare && waiting(w) < 0 && w.saved >= w.need {
+        well(mut w)
+    }
+}
+
+@export("game_init")
+pub fn game_init(mut w: World, seed: i32, mode: i32) {
+    w.version = 1
+    w.seed = max(1, min(2000000000, seed))
+    w.route_seed = w.seed
+    w.mode = max(0, min(2, mode))
+    w.leg = 1
+    w.hp = shell_max(w)
+    w.last_buy = -1
+    new_slot(mut w, 1)
+    depart(mut w)
+}
+
+@export("game_choose")
+pub fn game_choose(mut w: World, choice: i32) -> i32 {
+    if w.phase == 3 && choice == 0 {
+        w.phase = 1
+        return 1
+    }
+    if w.phase == 2 && (choice == 0 || choice == 3 && w.watch > 0) {
+        if choice == 3 { w.watch = 0 }
+        w.retries = min(9, w.retries + 1)
+        w.hp = shell_max(w)
+        depart(mut w)
+        return 1
+    }
+    if w.phase != 1 || (choice != 1 && choice != 2) || w.leg >= 9999 { return 0 }
+    w.boon = if choice == 1 { w.left } else { w.right }
+    w.watch = w.vigil
+    w.vigil = 0
+    w.contract = charter(w, w.boon)
+    if w.boon == 1 { w.hp = shell_max(w) }
+    if w.boon == 2 { heal(mut w, 60) }
+    w.leg += 1
+    w.route_seed = (w.route_seed + w.boon * 7301) % 1000000000 + 1
+    depart(mut w)
+    1
+}
+
+@export("game_action")
+pub fn game_action(mut w: World, action: i32, value: i32) -> i32 {
+    if action == 6 && value >= 0 && value <= 2 {
+        w.mode = value
+        return 1
+    }
+    if action == 5 && w.tech[HELM] == 1 {
+        w.pilot = flag(w.pilot == 0)
+        w.manual = 0
+        w.aim = w.bearing
+        return 1
+    }
+    if action == 7 || action == 8 { return prepare_watch(mut w, action, value) }
+    if w.phase != 0 { return 0 }
+    if action == 1 {
+        w.aim = wrap(value)
+        w.manual = 60
+        return 1
+    }
+    if action == 2 && w.vent == 0 {
+        vent(mut w)
+        return 1
+    }
+    if action == 3 && w.pulse == 0 {
+        w.pulse = pulse_time(w)
+        shockwave(mut w)
+        return 1
+    }
+    if action == 4 { return cast(mut w) }
+    0
+}
+
+@export("game_step")
+pub fn game_step(mut w: World, dir: i32) -> i32 {
+    if w.phase != 0 { return w.phase }
+    w.tick += 1
+    w.storm_lock = less(w.storm_lock)
+    w.total += 1
+    w.vent = less(w.vent)
+    w.wings = less(w.wings)
+    w.pulse = less(w.pulse)
+    w.recall = less(w.recall)
+    w.hurt = less(w.hurt)
+    w.grace = less(w.grace)
+    w.chain = less(w.chain)
+    w.surge = less(w.surge)
+    w.manual = less(w.manual)
+    if w.chain == 0 { w.combo = 0 }
+    if w.jam > 0 {
+        w.jam -= 1
+        if w.jam == 0 { w.heat = heat_max(w) / 4 }
+    }
+    let cooling = stat(w, 21)
+    w.cells += cooling
+    if w.cells >= 30 {
+        w.heat = max(0, w.heat - w.cells / 30)
+        w.cells %= 30
+    }
+    if w.tech[VALVE] == 1 && w.vent == 0 && w.heat * 100 >= heat_max(w) * 85 { vent(mut w) }
+    steering(mut w, max(-1, min(1, dir)))
+    if w.watch > 0 { star_tick(mut w) }
+    rescue_tick(mut w)
+    weather(mut w)
+    anchors(mut w)
+    gun_tick(mut w)
+    support(mut w)
+    swarm_tick(mut w)
+    waves_tick(mut w)
+    w.phase
+}
+
+// A directional telegraph asks the pilot to hold a bearing through impact
+// or time the wing animation to shield the tower. A good block earns brass.
+priv fn weather(mut w: World) {
+    if w.leg < 4 { return }
+    if w.warning > 0 {
+        w.warning -= 1
+        if w.warning != 0 { return }
+        if arc(w.bearing, w.gust) <= stat(w, 14) || w.wings > 0 {
+            w.blocked += 1
+            advance(mut w, 1)
+            gain(mut w, 8)
+            w.shield = min(90, w.shield + 5)
+            emit(mut w, 28, w.gust, 330, 0, 0, 8, 1)
+        } else {
+            lose_shell(mut w, 13 + w.molts * 7, w.gust)
+            emit(mut w, 28, w.gust, 330, 0, 0, 0, 0)
+        }
+        w.squall = w.tick + (if w.escort == 1 { 230 } else { 415 + roll(mut w, 220) })
+    } else if w.tick >= w.squall && w.chase == 0 {
+        w.gust = wrap(w.bearing + 65 + roll(mut w, 225))
+        w.warning = 120
+        emit(mut w, 27, w.gust, 900, 0, 0, w.warning, 0)
+    }
+}

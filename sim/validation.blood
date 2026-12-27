@@ -1,0 +1,112 @@
+namespace sim
+
+// Never advance an imported world until both the transport envelope and these
+// gameplay invariants pass. This is corruption detection for a local game.
+@export("game_valid")
+pub fn game_valid(w: World) -> i32 {
+    if w.version != 1 || w.phase < 0 || w.phase > 3 || w.mode < 0 || w.mode > 2 { return 0 }
+    if w.leg < 1 || w.leg > 9999 || w.phase == 3 && w.leg != 24 { return 0 }
+    if w.rng <= 0 || w.rng == 2147483647 || w.seed < 1 || w.seed > 2000000000 || w.route_seed < 1 || w.route_seed > 2000000000 { return 0 }
+    if w.molts != min(3, cleared(w) / 6) || w.aspect < 0 || w.aspect > 3 || (w.aspect == 0) != (w.molts == 0) { return 0 }
+    if w.biome < 0 || w.biome > 3 || w.track < 0 || w.track >= 17 || w.variant < 0 || w.variant > 5 { return 0 }
+    if w.leg <= 24 && (w.biome != (w.leg - 1) / 6 || w.variant != 0) { return 0 }
+    if w.leg > 24 && w.variant == 0 { return 0 }
+    if (w.boon == 0) != (w.leg == 1) { return 0 }
+    for i in 0..3 {
+        let aspect = w.history[i]
+        if aspect < 0 || aspect > 3 || (aspect != 0) != (i.to_i32() < w.molts) { return 0 }
+    }
+    if w.boon < 0 || w.boon > 4 || w.left < 0 || w.left > 2 || w.right < 0 || w.right > 4 { return 0 }
+    if cleared(w) > 0 && (w.left == 0 || w.right < 3) { return 0 }
+    if w.tick < 0 || w.tick > 10000000 || w.total < w.tick || w.total > 2000000000 { return 0 }
+    if w.event_id >= 1073741824 || w.serial > 100000000 || w.last_buy < -1 || w.last_buy > 98 { return 0 }
+    if w.spin < -11 || w.spin > 11 || w.blooms >= 180 || w.charge > 3 || w.surge > 60 || w.chain > 64 { return 0 }
+    if w.revives > 1 || w.hurt > 10 || w.grace > 150 || w.line > 36 || w.mine < 375 || w.mine > 755 { return 0 }
+    if w.next_pack > w.tick + 160 || w.wave_time > w.tick || w.next_flare > w.tick + 665 { return 0 }
+    if w.wave < 1 || w.wave > w.waves || w.waves < 2 || w.waves > 3 || w.packs < 1 || w.packs > w.until || w.until > 6 { return 0 }
+    if w.waves != (if w.leg <= 2 { 2 } else { 3 }) { return 0 }
+    if w.phase == 1 || w.phase == 3 {
+        if w.hp <= 0 || w.wave != w.waves || w.packs != w.until || w.saved < w.need { return 0 }
+    }
+    if w.leg <= 18 && w.leg % 6 == 0 {
+        if w.boss_type != w.leg / 6 { return 0 }
+    } else if (w.boss_type > 0) != (w.leg > 24 && w.leg % 5 == 0) { return 0 }
+    if (w.boss != 0) != (w.wave == w.waves && w.boss_type > 0) || w.boss_done > 1 { return 0 }
+    if w.boss_done == 1 && (w.boss == 0 || w.guard != 0) { return 0 }
+    if (w.escort == 1) != (w.leg == 24 || w.leg > 24 && w.leg % 5 == 3) { return 0 }
+    if w.flare != (if w.escort == 1 { 9 } else { 2 + flag(w.leg > 2) }) { return 0 }
+    if w.bearing < 0 || w.bearing >= 360 || w.aim < 0 || w.aim >= 360 || w.heading < 0 || w.heading >= 360 { return 0 }
+    if w.warning > 120 || w.gust >= 360 || w.storm_lock > 165 { return 0 }
+    if w.boss < 0 || w.boss > 96 || w.boss_type < 0 || w.boss_type > 3 || w.guard < 0 || w.guard > 4 { return 0 }
+    if w.escort < 0 || w.escort > 1 || w.need != w.escort * 6 || w.launched > w.flare || w.flare > 9 || w.saved + w.missed > w.launched { return 0 }
+    if w.contract < 0 || w.contract > 5 || (w.contract == 0) != (w.leg <= 24) { return 0 }
+    if w.work < 0 || w.work > quota(w.contract) { return 0 }
+    let commendations: i32 = 0
+    for i in 0..5 {
+        if w.medals[i] < 0 || w.medals[i] > 9999 { return 0 }
+        commendations += w.medals[i]
+    }
+    if commendations > max(0, cleared(w) - 24) { return 0 }
+    if !valid_watch(w) { return 0 }
+    if w.pilot < 0 || w.pilot > w.tech[HELM] || w.shield < 0 || w.shield > 90 { return 0 }
+    if w.retries < 0 || w.retries > 9 || w.cells < 0 || w.cells >= 30 || w.swept < 0 || w.swept >= 90 { return 0 }
+    let sum: i32 = 0
+    for i in 0..99 {
+        let id = i.to_i32()
+        let n = w.tech[i]
+        if n < 0 || n > rank_limit(id) { return 0 }
+        if n > 0 {
+            if cleared(w) < gate(id) { return 0 }
+            let p = parent(id)
+            if p >= 0 && w.tech[p.to_u64()] == 0 { return 0 }
+            if id < 90 && id % 10 == 9 && w.tech[i - 1] == 0 { return 0 }
+            for rank in 0..n.to_u64() { sum += cost(id, rank.to_i32()) }
+        }
+    }
+    if w.last_buy >= 0 && w.tech[w.last_buy.to_u64()] == 0 { return 0 }
+    if w.earned > 100000000 || w.income > w.earned || w.run_kills > w.kills || w.rescues < w.saved { return 0 }
+    if w.spent != sum || w.brass < 0 || w.brass > 100000000 || w.earned < min(100000000, w.spent + w.brass) { return 0 }
+    if w.hp < 0 || w.hp > shell_max(w) || w.phase == 0 && w.hp == 0 || w.heat < 0 || w.heat > heat_max(w) { return 0 }
+    if w.vent > 300 || w.pulse > 450 || w.recall > 210 || w.jam > 85 || w.wings > 91 || w.manual > 60 { return 0 }
+    for i in 0..8 {
+        let g = w.guns[i]
+        if g.kind < 0 || g.kind > 4 || (g.kind == 0) != (i >= sockets(w).to_u64()) { return 0 }
+        if g.kind == 2 && w.tech[FLASK] == 0 || g.kind == 3 && w.tech[LANCE] == 0 || g.kind == 4 && w.tech[HIVE] == 0 { return 0 }
+        if g.delay < 0 || g.delay > 60 || g.shot < 0 || g.shot > 7 || g.streak < 0 || g.streak >= 600 || g.dir < 0 || g.dir >= 360 { return 0 }
+    }
+    let limbs: i32 = 0
+    let giants: i32 = 0
+    for i in 0..96 {
+        let e = w.units[i]
+        if e.kind < 0 || e.kind > 12 { return 0 }
+        if e.kind == 0 { continue }
+        if w.phase == 1 || w.phase == 3 { return 0 }
+        if e.serial < 1 || e.serial > w.serial || e.hit < 0 || e.hit > 5 || e.lunge < 0 || e.lunge > 10 { return 0 }
+        if e.burn < 0 || e.burn > 91 || e.wet < 0 || e.wet > 125 || e.mark < 0 || e.mark > 90 { return 0 }
+        if e.slow < 0 || e.slow > 100 || e.stun < 0 || e.stun > 30 || e.shell < 0 || e.shell > 4 { return 0 }
+        if e.kind == 9 { giants += 1 }
+        if e.kind == 10 { limbs += 1 }
+        if e.hp <= 0 || e.hp > e.life || e.life > 1000000 || e.speed < 2 || e.speed > 7 { return 0 }
+        if e.a < 0 || e.a >= 360 || e.r < 280 || e.r > 3000 || e.age < 0 || e.age > 10000000 { return 0 }
+        if e.side < -2 || e.side > 2 || e.drift < -2 || e.drift > 2 || e.clock < 0 || e.clock > 200 { return 0 }
+        if e.kind == 9 && w.boss != i.to_i32() + 1 { return 0 }
+        if e.kind == 10 && (w.boss <= 0 || w.boss_done == 1) { return 0 }
+    }
+    if limbs != w.guard || giants != flag(w.boss != 0 && w.boss_done == 0) { return 0 }
+    let pending: i32 = 0
+    for i in 0..36 {
+        let f = w.signals[i]
+        if f.kind < 0 || f.kind > 3 || f.age < 0 || f.age > 460 || f.fill < 0 || f.fill > 22 { return 0 }
+        if f.kind > 0 {
+            if f.serial <= 0 || f.serial > w.serial || (i < 8) != (f.kind > 1) { return 0 }
+            if f.kind > 1 {
+                if f.kind != 2 + w.escort { return 0 }
+                pending += 1
+            }
+        }
+        if f.a < 0 || f.a >= 360 || f.r < 0 || f.r > 3000 || f.value < 0 || f.value > 64 { return 0 }
+    }
+    if w.saved + w.missed + pending != w.launched { return 0 }
+    if (w.phase == 1 || w.phase == 3) && pending != 0 { return 0 }
+    1
+}
