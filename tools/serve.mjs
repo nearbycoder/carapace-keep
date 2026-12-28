@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { stat } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import { resolve, extname } from 'node:path'
-const types={'.js':'text/javascript','.css':'text/css','.html':'text/html','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.wasm':'application/wasm','.mp3':'audio/mpeg','.mp4':'video/mp4','.vtt':'text/vtt','.txt':'text/plain'}
+const types={'.js':'text/javascript','.css':'text/css','.html':'text/html','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.mp3':'audio/mpeg','.mp4':'video/mp4','.vtt':'text/vtt','.txt':'text/plain'}
 const prefix='/carapace-keep/'
 const port=Number(process.env.PORT||47831)
 export function serve(root=process.cwd(),listen=port){
