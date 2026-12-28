@@ -1,0 +1,29 @@
+{
+  "id": "/carapace-keep/play/",
+  "name": "Carapace Keep",
+  "short_name": "Carapace",
+  "description": "Spin the defenses of a walking city on the back of Pip, the last atlas beetle.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101b32",
+  "theme_color": "#101b32",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

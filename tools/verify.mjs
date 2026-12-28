@@ -13,7 +13,7 @@ const base=remote||'http://127.0.0.1:'+local.address().port+'/carapace-keep/'
 assert.ok(base.endsWith('/'), 'Give a site root ending in /')
 const paths=['','play/','release.json','guide-pairs.json','upgrades.json','press/gameplay.mp4','site/home.css']
 const type={'.html':'text/html','.css':'text/css','.mp4':'video/mp4','.vtt':'text/vtt','.mp3':'audio/mpeg',
-  '.txt':'text/plain','.wasm':'application/wasm','.woff2':'font/woff2','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json'}
+  '.txt':'text/plain','.wasm':'application/wasm','.woff2':'font/woff2','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'}
 for(const folder of ['assets','play','media']){
   for(const f of readdirSync(folder,{recursive:true,withFileTypes:true}).filter(f=>f.isFile())){
     const file=f.parentPath+'/'+f.name
