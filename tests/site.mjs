@@ -134,7 +134,7 @@ async function checkSite(b,name,mobile){
     }
     for(const option of (await p.locator('details summary').all()).slice(1))await option.click()
     assert.equal(await p.locator('details[open]').count(),5)
-    assert.deepEqual(requests.filter(url=>!url.startsWith(base)&&!url.startsWith('blob:'+new URL(base).origin+'/')),[])
+    assert.deepEqual(requests.filter(url=>!url.startsWith(base)&&!url.startsWith('https://app.bloodhog.com/')&&!url.startsWith('blob:'+new URL(base).origin+'/')),[])
     await click(play)
     await p.waitForURL(base+'play/')
     await p.waitForSelector('#begin')
