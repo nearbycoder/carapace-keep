@@ -7,7 +7,7 @@ export TMPDIR="$PWD/.work/tmp"
 key=$(printf %s "$PWD" | cksum | cut -d' ' -f1)
 export BLOOD_DB="${KEEP_DB:-${XDG_CACHE_HOME:-$HOME/.cache}/carapace-keep/$key}"
 export XDG_CACHE_HOME="$PWD/.work/cache"
-BLOOD="${BLOOD:-$HOME/.blood/toolchains/v0.0.24/blood}"
+BLOOD="${BLOOD:-$HOME/.blood/toolchains/v0.0.28/blood}"
 if [ ! -x "$BLOOD" ]; then BLOOD=blood; fi
 if [ "$(uname -s)" = Darwin ]; then
   for tree in /opt/homebrew/opt /usr/local/opt; do

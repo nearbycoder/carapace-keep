@@ -37,7 +37,7 @@ The grant covers only rights available to grant. It makes no claim of exclusive 
 ## Third-party software and type
 
 - [Three.js](https://threejs.org/), © 2010–2026 three.js authors. The game bundle includes this [MIT-licensed library](assets/THREE-LICENSE.txt).
-- [Blood](https://blood-lang.org/) 0.0.24, © 2026 Anomaly. See the [MIT license](licenses/blood/LICENSE), [third-party notices](licenses/blood/THIRD-PARTY-NOTICES.md) and [Unicode notice](licenses/blood/UNICODE-LICENSE.txt).
+- [Blood](https://blood-lang.org/) 0.0.28, © 2026 Anomaly. See the [MIT license](licenses/blood/LICENSE), [third-party notices](licenses/blood/THIRD-PARTY-NOTICES.md) and [Unicode notice](licenses/blood/UNICODE-LICENSE.txt).
 - Local Latin WOFF2 files from [Fontsource](https://fontsource.org/) retain their SIL Open Font License 1.1 notices. [Cinzel](assets/fonts/cinzel-OFL.txt) © 2020 The Cinzel Project Authors, [Alegreya](assets/fonts/alegreya-OFL.txt) © 2011 The Alegreya Project Authors, [Barlow Semi Condensed](assets/fonts/barlow-semi-condensed-OFL.txt) © 2017 The Barlow Project Authors and [Nunito Sans](assets/fonts/nunito-sans-OFL.txt) © 2016 The Nunito Sans Project Authors.
 - Build and test tools include Node.js, npm, esbuild, Playwright, LLVM, lld, libwebp and FFmpeg with libx264. The repository includes lockfiles and build scripts. Install the tools separately under their respective licenses.
 

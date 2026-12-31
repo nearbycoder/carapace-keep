@@ -61,7 +61,7 @@ Open [the local site](http://127.0.0.1:47831/carapace-keep/) or [play directly](
 
 ### Build from source
 
-Use Node.js 26, npm and [Blood](https://blood-lang.org/) **0.0.24** with a WebAssembly-capable LLVM clang and wasm-ld. The release build used LLVM and lld 22.1.8 on macOS. The script checks `~/.blood/toolchains/v0.0.24/blood` and then `blood` on PATH. It detects Homebrew LLVM and lld on macOS. You can also set `BLOOD`, `BLOOD_CC` and `BLOOD_WASM_LD` to the three executable paths. Blood needs a private database outside the checkout. The default is a per-checkout directory under `$XDG_CACHE_HOME/carapace-keep` or `~/.cache/carapace-keep`. Override it with `KEEP_DB`.
+Use Node.js 26, npm and [Blood](https://blood-lang.org/) **0.0.28** with a WebAssembly-capable LLVM clang and wasm-ld. The release build used LLVM and lld 22.1.8 on macOS. The script checks `~/.blood/toolchains/v0.0.28/blood` and then `blood` on PATH. It detects Homebrew LLVM and lld on macOS. You can also set `BLOOD`, `BLOOD_CC` and `BLOOD_WASM_LD` to the three executable paths. Blood needs a private database outside the checkout. The default is a per-checkout directory under `$XDG_CACHE_HOME/carapace-keep` or `~/.cache/carapace-keep`. Override it with `KEEP_DB`.
 
 ```sh
 npm ci
